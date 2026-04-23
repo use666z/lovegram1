@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恋格 - 爱情人格测试</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 30px 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    .logo { text-align: center; margin-bottom: 20px; }
+    .logo h1 { font-size: 42px; color: #ff6b6b; font-weight: 800; }
+    .logo p { color: #999; font-size: 14px; margin-top: 5px; }
+    .progress-bar {
+      height: 6px;
+      background: #eee;
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+    .question { display: none; }
+    .question.active { display: block; }
+    .question h3 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      padding: 16px;
+      background: #f8f8f8;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .option:hover { background: #fff; border-color: #ff6b6b; }
+    .option.selected { background: #fff; border-color: #ff6b6b; color: #ff6b6b; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    .result { display: none; }
+    .result.active { display: block; }
+    .result-header {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .result-avatar { width: 120px; height: 120px; margin: 0 auto 10px; object-fit: contain; }
+    .result-type { font-size: 32px; font-weight: 800; color: #333; }
+    .result-tag {
+      display: inline-block;
+      padding: 6px 16px;
+      background: linear-gradient(135deg, #ff6b6b20, #ff8e5320);
+      color: #ff6b6b;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .one-liner {
+      background: linear-gradient(135deg, #ffe0e0, #fff0f0);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 18px;
+      color: #d4380d;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #f0f0f0;
+    }
+    .card h4 {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p { color: #666; font-size: 14px; line-height: 1.7; }
+    .card .intro-warm { color: #52c41a; margin-top: 12px; }
+    .dimension-item { margin-bottom: 16px; }
+    .dimension-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .dimension-name { font-weight: 600; font-size: 14px; color: #333; }
+    .dimension-value { font-weight: 600; color: #ff6b6b; }
+    .dimension-bar {
+      height: 8px;
+      background: #f0f0f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .dimension-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+    .dimension-compare {
+      font-size: 13px;
+      color: #ff6b6b;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .dimension-comparison {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+    .unlock-card {
+      background: linear-gradient(135deg, #fff7e6, #fff);
+      border: 2px dashed #ffa940;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .unlock-card h4 { color: #d4380d; margin-bottom: 12px; }
+    .unlock-card p { font-size: 14px; color: #666; margin-bottom: 16px; }
+    .unlock-btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #ff4d4f, #ff7875);
+      color: #fff;
+      border-radius: 24px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .unlock-hint { font-size: 12px; color: #999; margin-top: 8px; }
+    .teaser {
+      background: #fafafa;
+      border-left: 3px solid #d9d9d9;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 13px;
+      color: #8c8c8c;
+      font-style: italic;
+    }
+    .unlocked { display: none; }
+    .unlocked.show { display: block; }
+    .more-dimensions { margin-top: 16px; }
+    .more-dim-item {
+      padding: 12px 0;
+      border-bottom: 1px dashed #eee;
+      font-size: 14px;
+    }
+    .more-dim-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .more-dim-name {
+      font-weight: 600;
+      color: #333;
+    }
+    .more-dim-value {
+      color: #ff6b6b;
+      font-weight: 600;
+    }
+    .more-dim-comp {
+      color: #666;
+      font-size: 13px;
+      margin: 0;
+    }
+    .more-dim-desc { color: #666; }
+    .self-help li {
+      list-style: none;
+      padding: 12px 0;
+      border-bottom: 1px dashed #c8e6c9;
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .self-help li:before { content: '✅ '; }
+    .self-help li:last-child { border-bottom: none; }
+    .match-card {
+      background: linear-gradient(135deg, #e8f5e9, #fff);
+      border-left: 4px solid #52c41a;
+    }
+    .match-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #52c41a;
+    }
+    .brain-card {
+      background: linear-gradient(135deg, #fff0f0, #fff);
+      border-left: 4px solid #ff4d4f;
+      text-align: center;
+    }
+    .brain-value {
+      font-size: 48px;
+      font-weight: 800;
+      color: #ff4d4f;
+    }
+    .brain-gauge {
+      width: 120px;
+      height: 60px;
+      border: 6px solid #ff4d4f;
+      border-bottom: none;
+      border-radius: "60px 60px 0 0";
+      margin: 0 auto;
+    }
+    .pay-section { margin-top: 24px; }
+    .pay-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+      border: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pay-card:hover { border-color: #ff6b6b; box-shadow: 0 4px 12px rgba(255,107,107,0.1); }
+    .pay-card h4 { font-size: 16px; color: #333; margin-bottom: 8px; }
+    .pay-card p { font-size: 13px; color: #999; margin-bottom: 12px; }
+    .pay-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff4d4f;
+    }
+    .pay-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      background: #ff4d4f;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .badge-section { margin-top: 24px; text-align: center; }
+    .badge-btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border-radius: 24px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .badge-template {
+      display: none;
+      width: 350px;
+      padding: 30px;
+      background: linear-gradient(135deg, #fef9f0, #fff);
+      border: 3px solid #ff6b6b;
+      border-radius: 20px;
+      text-align: center;
+      margin: 20px auto;
+    }
+    .badge-template.show { display: block; }
+    .badge-title { font-size: 28px; font-weight: 800; color: #ff6b6b; }
+    .badge-en { font-size: 14px; color: #999; margin-bottom: 16px; }
+    .badge-avatar { width: 100px; height: 100px; margin: 16px auto; object-fit: contain; display: block; }
+    .badge-one-liner { font-size: 16px; color: #d4380d; margin: 12px 0; }
+    .badge-brain { font-size: 20px; color: #ff4d4f; font-weight: 600; }
+    .badge-tag { font-size: 14px; color: #666; margin: 8px 0; }
+    .badge-self { font-size: 14px; color: #999; font-style: italic; margin-top: 16px; }
+    .badge-qr { margin-top: 16px; text-align: center; }
+    .badge-qr img, .badge-qr svg { width: 100px; height: 100px; }
+    .share-modal, .pay-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .share-modal.show, .pay-modal.show { display: flex; }
+    .share-panel, .pay-panel {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 24px 24px 0 0;
+      padding: 30px;
+      animation: slideUp 0.3s;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .share-panel h4, .pay-panel h4 { font-size: 18px; text-align: center; margin-bottom: 20px; }
+    .share-option {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #f8f8f8;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .share-option:hover { background: #f0f0f0; }
+    .share-icon { font-size: 32px; margin-right: 16px; }
+    .share-option h5 { font-size: 16px; color: #333; }
+    .share-option p { font-size: 12px; color: #999; }
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .pay-panel {
+      text-align: center;
+    }
+    .pay-panel p { color: #666; margin-bottom: 20px; }
+    .zhaban-banner {
+      background: linear-gradient(135deg, #fff7e6, #fff);
+      border: 2px dashed #ffa940;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .zhaban-banner h4 { color: #d4380d; margin-bottom: 8px; }
+    .zhaban-banner p { font-size: 13px; color: #666; }
+    .zhaban-banner .price { font-size: 24px; color: #ff4d4f; font-weight: 700; }
+    .result-section { display: none; }
+    .result-section.active { display: block; }
+    .test-input-section { text-align: center; padding: 40px 0; }
+    .test-input-section h2 { font-size: 24px; color: #333; margin-bottom: 20px; }
+    .test-input-section input {
+      width: 100%;
+      max-width: 300px;
+      padding: 14px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .start-btn {
+      display: inline-block;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      color: #fff;
+      border-radius: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .radar-chart { max-width: 300px; margin: 20px auto; }
+    .match-inputs { display: flex; gap: 12px; margin-bottom: 16px; }
+    .match-inputs input { flex: 1; padding: 12px; border: 2px solid #eee; border-radius: 8px; font-size: 14px; text-align: center; }
+    .combo-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      background: linear-gradient(135deg, #ff4d4f, #ff7875);
+      color: #fff;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .disclaimer {
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      padding: 16px 12px;
+      line-height: 1.6;
+      border-top: 1px solid #f0f0f0;
+      margin-top: 20px;
+    }
+    .disclaimer a {
+      color: #999;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <h1>恋格</h1>
+      <p>测测你在爱情里是谁</p>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+
+    <!-- 测试区域 -->
+    <div id="testSection">
+      <div id="introSection" class="test-input-section">
+        <h2>40道题，测出你的恋格</h2>
+        <p style="color:#999;margin-bottom:20px;">约3分钟 · 16种人格 · 准到离谱</p>
+        <div class="start-btn" onclick="startTest()">开始测试 →</div>
+      </div>
+
+      <div id="questionContainer"></div>
+    </div>
+
+    <!-- 结果区域 -->
+    <div class="result" id="resultSection"></div>
+  </div>
+
+  <!-- 免责声明 -->
+  <div class="disclaimer">
+    本测试仅供娱乐参考，不构成专业心理或情感建议。<br>
+    我们重视您的隐私，不会收集任何可识别个人身份的信息。<br>
+    如需帮助，请拨打心理援助热线：400-161-9995
+  </div>
+
+  <!-- 分享弹窗 -->
+  <div class="share-modal" id="shareModal">
+    <div class="share-panel">
+      <h4>分享到朋友圈解锁完整报告</h4>
+      <div class="share-option" onclick="doShare('wechat')">
+        <span class="share-icon">�朋友圈</span>
+        <div>
+          <h5>微信朋友圈</h5>
+          <p>分享后即可解锁</p>
+        </div>
+      </div>
+      <div class="share-option" onclick="doShare('group')">
+        <span class="share-icon">💬</span>
+        <div>
+          <h5>微信群</h5>
+          <p>分享到任意群聊</p>
+        </div>
+      </div>
+      <div class="share-option" onclick="doShare('copy')">
+        <span class="share-icon">🔗</span>
+        <div>
+          <h5>复制链接</h5>
+          <p>分享给朋友</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:16px;">
+        <span onclick="closeShareModal()" style="color:#999;cursor:pointer">取消</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 付费弹窗 -->
+  <div class="pay-modal" id="payModal">
+    <div class="pay-panel">
+      <h4 id="payTitle">解锁深度报告</h4>
+      <p id="payDesc">支付成功后即可查看完整内容</p>
+      <div class="pay-price" id="payPrice">¥9.9</div>
+      <button class="btn" onclick="doPay()">确认支付</button>
+      <p style="margin-top:12px;font-size:12px;color:#999;">演示版：实际会调起微信支付</p>
+      <span class="close-btn" onclick="closePayModal()">×</span>
+    </div>
+  </div>
+
+<script>
+// ==================== 题目数据 ====================
+const questions = [
+  { text: `放假前男朋友说"我先回家收拾屋子等你"，结果你刷到他在朋友圈发"终于到家了"，配图是另一个女生的肩膀。你会？`, options: [`私信那个女生："姐妹你谁？"直接展开调查`, `点赞+评论："哇好快哦～"然后若无其事等他来找你`, `截图保存，设好闹钟"证据链+1"，开始分析她是谁`, `划走朋友圈，当作没看见，心想"他肯定有他的道理"`] },
+  { text: `男朋友发消息说"昨晚梦到你了，梦见我们去民政局领证"——你会？`, options: [`截图发给闺蜜"他这是暗示求婚吧？！"然后开始研究婚戒品牌`, `回他："梦见我们离婚也是你"让他知道你不是恋爱脑`, `截图+收藏，以后吵架翻出来"你当初可不是这么说的"`, `回一个"😅"，内心已经开始算结婚要准备多少桌酒席`] },
+  { text: `你和男朋友约会，他全程低头玩手机回别人消息，还时不时笑出声。你会？`, options: [`探头去看他屏幕："谁啊这么好笑？让我也看看"直接凑过去`, `拿起他手机给自己发一条："这条是给我的吗？"正宫宣示主权`, `也开始玩手机，约会搭子变成各玩各的，心照不宣`, `默默吃完饭，结账时多点的甜品"打包带走，他明天会知道我在生气`] },
+  { text: `男朋友说"我这周要加班，可能没时间回你"，你会？`, options: [`连发五条"那我帮你点外卖吧""记得吃饭""要不要我去探班？"疑似过度关心`, `每晚定时发消息："晚安"，第二天撤回，双向克制"他忙我不催"`, `研究他公司加班规律，凌晨一点发现他给我点赞了——"你说加班呢？"`, `好的，然后自己也发奋工作，"你不回我我也不稀罕"`] },
+  { text: `男朋友突然发了一条"单删+缩头乌龟才可怕呢"，你会？`, options: [`截图发给闺蜜开始瓜分："他是不是在内涵我？我要不要也发一条？"`, `转发他的消息并回复："是在说我吗？"直接对线`, `截图保存，关掉聊天对话框，"行，你继续演，我不配合"`, `点赞+评论："谁谁谁？求科普"假装不明所以`] },
+  { text: `你和男朋友打语音电话，他突然咳嗽了一声，你会？`, options: [`外卖软件打开："你咳了几声？风寒还是风热？我给你买药"立刻下单`, `发一条消息："注意身体，早点睡"然后挂断电话，保持神秘感`, `挂了电话给他发："在你就说，别装了。"让他知道你不是傻子`, `继续聊天假装没听到，"他这么大个人了，会照顾好自己的"`] },
+  { text: `男朋友说"周末我想一个人静静，充充电"，你会？`, options: [`下单两份密室逃脱门票，"我也要静静，正好一起静静"主动入侵`, `回他："好的，我也正好有事，周末不联系了"互相冷静`, `开始翻他手机找线索，"静静？谁信啊？"开始调查`, `给他空间，同时发了一条朋友圈："周末一个人过，舒服"逼他来找你`] },
+  { text: `你和男朋友吵架，他摔门出去了。十分钟后你会？`, options: [`发消息："你去哪了？"然后每五分钟定位一次，"我担心你啊"`, `等他回来，不卑不亢，"想清楚了再谈"，主动拿捏`, `十分钟后他还没回来，给他妈打电话："阿姨，他出去了我有点担心"`, `叫闺蜜出来吐槽，吐槽完心情好了，"男人是什么，不重要"`] },
+  { text: `男朋友发了一条仅你可见的朋友圈："想见你"，你会？`, options: [`立刻评论："在哪我现在就来！"并截图保存一辈子不删`, `点进去看他朋友圈访问记录，"他有没有设别人可见？"开始查岗`, `回他："仅我可见啊？那你是有什么事求我？"一眼看穿`, `点个赞，不留言，不回复，"让他猜猜我在想什么"`] },
+  { text: `男朋友过生日，你精心准备了一份礼物，他却说"下次别乱花钱了"。你会？`, options: [`鞠躬尽瘁 死而后已型："你不喜欢我送的吗？"然后开始研究他到底想要什么`, `截图发给闺蜜："他是不是不想要我了？"开始分析`, `记下来："下次不买了"，以后他也别想要礼物了"你自找的"`, `笑着说"好"，内心开始打算"明年送啥反正我也不知道了"`] },
+  { text: `你和男朋友视频通话，突然有个女声从画面外传来："亲爱的，wifi密码多少？"你会？`, options: [`直接问："她是谁？你们在哪？"立即进入审讯状态`, `对着镜头微笑挥手："小姐姐好～"然后挂断，等他来解释`, `录屏保存，然后发消息："你给我解释清楚"开始制作`] },
+  { text: `情人节前一周，男朋友突然说"今年情人节不过了吧"，你会？`, options: [`打开购物软件开始加购物车，"你不给我过我给自己买"，开始威胁`, `同意，然后情人节当天发一条朋友圈："一个人过也很香"，刺激他`, `开始算账："在一起三年，每年都不重视，你是不是觉得我好欺负？"直接摊牌`, `给他台阶："不过也行，但元宵节你得给我补一个"，反向拿捏`] },
+  { text: `你和男朋友吵架，他说了句"你这个人真的很莫名其妙"。你会？`, options: [`发送一篇小作文："我们在一起这么久，你居然这样说我？"开始感动输出`, `回复："是吗，那我们就此别过吧"让他知道这是你的底线`, `截图保存，以后吵架可以用作论据，"你当初可是这么评价我的"`, `已读不回，开始发朋友圈暗示人生感悟，等待他主动认错`] },
+  { text: `男朋友突然把你朋友圈三个月前的照片设成了聊天背景，你会？`, options: [`发消息："三个月前的照片都翻出来了？你今天吃错药了？"心里窃喜`, `截图发给闺蜜分享："看到了吗，这是官方认证！"开始炫耀`, `开始翻他朋友圈，看看还有没有别的蛛丝马迹，"只是心血来潮？"`] },
+  { text: `你和男朋友一起吃饭，他全程没有抬过头看菜单，会你会？`, options: [`合上菜单："按我说的来吧"，开始替他做决定"他肯定想吃这个"`, `发消息给他："你看一眼菜单吗？"然后等他抬头`, `默默记下来，以后不约他吃饭了，"他不配和我一起吃饭"`, `自己点好自己的，顺便帮他点一份，"反正他也不在乎"`] },
+  { text: `你给男朋友发自拍，他说"还行吧"，你会？`, options: [`开始删照片，"他不配拥有我的自拍"，然后第二天又发一张`, `回复："还行？"，追加发送一张更美的，"再给你一次机会"`, `截图保存，记下来，"以后你要是敢评价我的自拍，我就翻旧账"`, `以后再也不发了，"省得自取其辱"`] },
+  { text: `你和男朋友坐地铁，他突然放开你的手，你会？`, options: [`主动去拉他的手，"你放开我就主动抓你"，掌握主动权`, `也把手插进口袋，"行，你不拉我我也不拉你"，比谁更能装`, `拍一下他的肩："你怎么了？"开始关心他是不是有心事`, `站在原地等他回来找你，"我不追，我要看他会不会发现我丢了"`] },
+  { text: `男朋友突然发了一条消息："我们分手吧"，你会？`, options: [`连环夺命call："为什么？我哪里做错了？我改！"立刻进入抢救模式`, `秒回："好"，然后开始发十条论证他分手理由不成立`] },
+  { text: `你和男朋友聊天，他突然发了一条："我们静静吧"，你会？`, options: [`连发十条消息："静静是谁？""你在和谁静静？"开始怀疑`, `回一条："好"，然后把他设为免打扰，"等你想静静就来求我"`, `打开他的朋友圈开始查岗，寻找"静静"的线索`, `发一个问号表情包过去，什么都不说，让他自己解释`] },
+  { text: `你和男朋友吃饭，他给你夹菜，你会？`, options: [`感动到想哭，"他居然主动给我夹菜了？！"然后发朋友圈炫耀`, `研究他夹的是什么菜，如果是她爱吃的就放心了`, `开始吃，同时默念："他喜欢我、他喜欢我"，给自己加戏`, `夹回去，"来而不往非礼也"，今天这菜必须还回去`] },
+  { text: `男朋友说"你今天化妆了？"，你会？`, options: [`开心到原地转圈，"他居然看出来了！今天这妆没白画！"`, `开始分析："他这么说是在暗示我平时不化妆吗？"想多了`, `回复："怎么，好看了？"然后发自拍给他一张`, `反问："怎么，今天不化妆就不能看了？"反向拿捏`] },
+  { text: `你和男朋友视频通话时，他突然说"你怎么不说话了"，你会？`, options: [`开始疯狂输出今天发生的所有事，"你不在的时候我可忙了"开始演讲`, `反问他："你怎么也不说话了？"开始互相伤害`, `说："我在等你说话啊"，把球踢回去`, `假装网卡，"喂？听得到吗？"然后窃笑`] },
+  { text: `你和男朋友吃完饭结账，他没付钱就走向门口，你会？`, options: [`冲上去付款，然后发消息："这次我请，下次你请"，默默记下`, `拍下账单发给闺蜜："这个人我不打算要了"开始思考`, `大声喊："服务员，买单！"让他当众丢人`, `默默付款，心里想："这种人就该被记下来"开始算账`] },
+  { text: `你给男朋友发消息，他已读了两个小时没回，你会？`, options: [`每半小时发一条消息确认他是否还活着，"你在吗？"无限轰炸`, `每隔一小时发一条："在吗？"不重不硬，让他知道你在等他`, `开始翻他朋友圈研究他的动态，"他肯定在和谁聊天"`] },
+  { text: `你和男朋友吵架，他说："你这个人就是太敏感了"。你会？`, options: [`开始自我反省："我真的太敏感了吗？"陷入纠结`, `反驳："不是我敏感，是你太不在乎我了！"开始输出`, `截图保存："太敏感=他在说我矫情"以后算总账`, `微笑："哦，那下次我不敏感给你看"，开始憋着不说`] },
+  { text: `男朋友突然把你拉进了一个微信群，群名是"未来家族群"，你会？`, options: [`截图保存，"他居然拉我进家族群了？！这是要结婚吗？！"激动到发抖`, `进群后立刻给阿姨发语音："阿姨好！我是他女朋友！"开始表演`, `截图发给闺蜜："这个男人想绑死我"，开始分析他的意图`, `在群里潜水，暗中观察每个人的发言，研究他的家庭关系`] },
+  { text: `你和男朋友约好了周末出行，周四晚上他突然说"周六我要加班"。你会？`, options: [`开始刷机票酒店，"他不去我去，周末不能浪费！"自己背包就走了`, `发消息："好的，那下周你补上"开始安排下周的计划`, `追问："是突然加班还是一直瞒着我？"开始怀疑`, `已经开始研究他的公司群里有没有人发加班照，"你自己掂量"`] },
+  { text: `你给男朋友发自拍，他说"干嘛发这些"，你会？`, options: [`删除自拍并发送："不发了，以后都不会发了"然后第二天又发`, `反问："你是不是觉得我丑？"开始强迫他夸你`, `截图保存，"他居然嫌弃我自拍"，以后吵架用`, `回复："你不看就不看，反正我好看"，然后撤回自拍`] },
+  { text: `你和男朋友走在路上，他突然松开你的手去接电话，你会？`, options: [`偷偷拉住他的衣角跟着走，"你接电话也不带我"开始碎碎念`, `站在原地等他，"我不追，我要看他什么时候发现我不在了"`] },
+  { text: `你过生日，男朋友只发了"生日快乐"，你会？`, options: [`发消息："就这？"然后发截图给他看闺蜜男朋友送的玫瑰`, `回复："谢谢"，然后发朋友圈："今年也快乐"假装大度`, `截图保存，记下来，"以后纪念日你也别想了"开始算账`, `发一条："谢谢，今年生日不孤单"给他台阶下，暗示他下次要用心`] },
+  { text: `你和男朋友吵架，他摔门出去后，你发现他的充电宝还在你这里，你会？`, options: [`发消息："你的充电宝在我这"，等他来拿，顺便和好`, `把充电宝充上电，"他肯定会回来拿的，我等他"`] },
+  { text: `你发现男朋友小号关注了他前女友的微博，你会？`, options: [`截图发给闺蜜："你看这个男人还留着小号去关注她！"开始分析`, `用小号关注前女友，看她最近发什么动态，"知己知彼"`, `发消息给他："你小号是不是被你忘了？"给他一个解释的机会`, `假装没看见，但开始研究前女友的微博寻找蛛丝马迹`] },
+  { text: `你和男朋友聊天，他发了一个"😒"表情，你会？`, options: [`开始回想今天说错了什么话，"我哪里惹到他了？"陷入内耗`, `回复一个"😒😒😒"，"你😒我😒你"开始表情包大战`, `直接问："你😒什么？"不给他演绎的机会`, `已读不回，发一条朋友圈："有些人就是喜欢乱甩脸"，反向施压`] },
+  { text: `你和男朋友视频时，他不小心打开了前置镜头，你看到他刚睡醒的样子，你会？`, options: [`截图保存："这是我男朋友最真实的样子！"然后发给他看`, `开始分析他皮肤状态，"他是不是最近熬夜了？"关心他的身体`, `开始调侃："大哥你睡醒是这样啊？"让他知道你不好欺负`, `截图发给闺蜜："看看你男朋友睡着的样子"，和闺蜜分享`] },
+  { text: `你发现男朋友把你们的聊天记录导出来了，你会？`, options: [`感动到哭："他居然保存了聊天记录！这是要珍藏一辈子吗！"`, `问他："你导出聊天记录干嘛？"开始分析他的动机`, `自己也把聊天记录导出一份，"他珍藏我我也珍藏他"`] },
+  { text: `你和男朋友吵架，他说"每次都是这样，你能不能长大一点"，你会？`, options: [`开始怀疑自己："我真的太幼稚了吗？"陷入自我否定`, `反驳："你说我幼稚？你连怎么哄女朋友都不会！"开始输出`, `截图保存："每次都是这样=他在翻旧账，以后我也翻"`, `冷静回复："那你想要我怎样？具体说"把球踢回去`] },
+  { text: `你和男朋友吃完饭，他说"今天我请"，结果你去上厕所时偷偷看了一下账单，发现他用了一张五折券。你会？`, options: [`装作不知道，回家后发消息："今天谢谢请客～"给他面子`, `直接问："五折券是哪来的？"开始调查`, `记账："下次我也用券，看他什么反应"开始博弈`, `默默记下，以后约会都等他付钱，"反正他也省了"`] },
+  { text: `你给男朋友发了一条长消息，过了很久他只回了一个"嗯"。你会？`, options: [`反思自己是不是话太多了，"下次简短一点"开始注意`, `发一条："哦"然后把他设为免打扰`, `开始写小作文分析他为什么只回嗯`, `秒回一个"嗯"让他知道这感觉`] },
+  { text: `男朋友说"我今天上班好累"，你会？`, options: [`连发十条消息问怎么了，然后开始发表情包轰炸`, `回一条："辛苦了，早点休息"然后默默不再打扰`, `发一个抱抱的表情，然后说"我给你点了外卖"，直接行动`, `回："矫情什么，谁不累啊"`] }
+];
+
+// ==================== 16种人格完整数据 ====================
+const personalityData = [
+  {
+    id: 0, name: '贡品怪', en: 'Trib', tag: '依附系', oneLiner: '你总在等他消息？他可能在追别人。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>对方发个"嗯"，你连夜分析出他今天便秘+被领导骂+前女友诈尸。两小时没回消息，你从"是不是出车祸了"演到"他是不是默默爱我却不敢说"。你请他喝奶茶、帮他写方案、替他还花呗，他一句"谢谢"你能开心三天。</p><p><strong>【心理手术刀】</strong><br>你以为自己在谈恋爱，其实是在做慈善——而且是不求回报但内心疯狂计分的慈善。你把"无条件付出"当成必杀技，却忘了免费的东西没人会珍惜。你感动天感动地，唯独感动不了他。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你不是傻，你只是把"讨好"错当成"深情"。真正值得的人，不需要你拆了门槛让他进来——他会自己带着礼物敲门。</p>`,
+    halfTruth: '舔到最后一无所有，还觉得自己不够努力。',
+    freeDims: [
+      { name: '依赖指数', value: '94%', compare: '比98%的黏黏怪还黏', comp: '建议颁发年度胶水奖' },
+      { name: '控制倾向', value: '48%', compare: '比52%的控场怪更隐形的控制', comp: '你以为自己没控制，其实"过度付出"就是最隐形的控制' },
+      { name: '自我价值感', value: '28%', compare: '比72%的人自我价值感更低', comp: '你的价值挂在他的评价系统上，他夸你一句你续命一周' },
+      { name: '沟通模式', value: '祭品型', compare: '祭品型沟通，零索取', comp: '永远猜测他的需求，提前满足，从不索要' }
+    ],
+    teaser: '原生家庭影响：你的依赖可能来源于小时候"只有乖才会被爱"……',
+    remainingDims: [
+      { name: '安全感来源', value: '98%依赖外部反馈', comp: '他秒回=他爱我，他延迟=他不爱了——你的情绪被他的输入速度远程控制' },
+      { name: '焦虑触发点', value: '焦虑值+200%', comp: '连续两条消息没回复，你已经开始写遗书、查他定位、翻他前女友微博' },
+      { name: '原生家庭影响', value: '童年情绪安全指数18%', comp: '小时候必须乖巧才能避免争吵，所以你现在恋爱中也在当"情绪管家"，生怕一犯错就被抛弃' },
+      { name: '恋爱创伤模式', value: '被当空气', comp: '曾经用心付出却被完全忽略，从此落下"不付出就会被抛弃"的病根——于是你选择加倍付出' },
+      { name: '付出与回报认知偏差', value: '偏差值+350%', comp: '我付出越多，他应该回报越多——这个等式成立吗？事实上，你越付出，他越觉得理所当然' },
+      { name: '拒绝敏感度', value: '97分/100', comp: '他能用一个"嗯"让你失眠到凌晨三点，也能用一个"晚安"让你第二天心情好到飞起' },
+      { name: '边界感指数', value: '0%', comp: '他的事情就是你的事情，他的情绪就是你的情绪——你的边界？不存在的' },
+      { name: '情绪调节能力', value: '-85分', comp: '他的心情直接绑定你的月经周期，他开心你开心，他冷淡你跌入谷底——你的情绪没有中间地带' },
+      { name: '自我关怀水平', value: '3分/100', comp: '给自己买杯奶茶要犹豫三天，给他买皮肤眼睛都不眨。你对自己抠门，对他却像慈善家' },
+      { name: '渴望亲密指数', value: '100%', comp: '你巴不得明天就同居领证，恨不得把他嵌进你的人生规划里——慢一点你就开始慌' },
+      { name: '关系平等感知', value: '你跪着', comp: '你觉得"他愿意和我在一起就是恩赐"，所以你拼命付出想要配得上这份"恩赐"' }
+    ],
+    selfHelp: ['【五秒延迟术】下次想秒回消息时，先等5分钟——去喝水、拉伸。心里默念："他不是皇帝，我不是太监。"', '【自我投喂计划】他冷落你的那天，你必须做一件"只为自己"的事：买裙子、吃火锅、去健身。', '【账单清算】列"本月为他花的钱/时间/情绪"，旁边写"如果用在自己身上会怎样"。算完你会发现你对自己有多吝啬。'],
+    bestMatch: '控场怪', brain: 97, selfTalk: '年度人形许愿池金奖获得者'
+  },
+  {
+    id: 1, name: '控场怪', en: 'Ctrl', tag: '主导系', oneLiner: '你拿捏了一切，唯独没拿捏住真心。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>恋爱棋盘中，你必须执黑先行。他晚回消息？你直接扣10分，列入"观察名单"；说错一句话？立刻开启"已读不回"冷战模式。你掌握着他的情绪开关，让他又爱又怕。</p><p><strong>【心理手术刀】</strong><br>你害怕失控，所以先发制人。你内心住着一个"如果我不控制，就会被抛弃"的小孩。你把亲密关系变成一场权力的游戏，却忘了感情不是下棋——赢了棋局，输了人心。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你不是冷漠的操纵者，你只是太怕疼，所以先给对方一拳。但真正强大的人，敢把刀递给对方。</p>`,
+    halfTruth: '你拿捏了一切，唯独没拿捏住真心。',
+    freeDims: [
+      { name: '依赖指数', value: '52%', compare: '比48%的人更依赖', comp: '你需要他，但更享受"我需要你时需要你"的掌控感' },
+      { name: '控制倾向', value: '91%', compare: '比89%的藤蔓怪控制欲更强', comp: '你的爱是"按我说的做，否则你会后悔"' },
+      { name: '自我价值感', value: '82%', compare: '比78%的人价值感更依赖伴侣', comp: '只有他乖乖听话，你才觉得自己有魅力' },
+      { name: '沟通模式', value: '导演型', compare: '导演型沟通，零协商', comp: '你说剧本，他只能演戏' }
+    ],
+    teaser: '原生家庭影响：可能小时候家里有个特别强势的长辈……',
+    remainingDims: [
+      { name: '安全感来源', value: '控制欲指数92%', comp: '只要我在掌控位置，就不会受伤——你的安全感建立在对方的服从上' },
+      { name: '焦虑触发点', value: '失控警报+180%', comp: '他居然敢挂我电话？他居然敢不接我视频？——你的焦虑和失控程度成正比' },
+      { name: '原生家庭影响', value: '权力距离感知85%', comp: '从小目睹"软弱就要被欺负"，所以发誓不当弱者——你在亲密关系中也在打一场权力的仗' },
+      { name: '恋爱创伤模式', value: '背叛应激指数88%', comp: '发现前任绿了你，从此不再相信任何人——你的"不信任"是一种防御机制' },
+      { name: '付出与回报认知偏差', value: '控制=投资，回报期望200%', comp: '我的控制是为了他好，他怎么不领情？——你把控制当付出，却忘了对方要的是爱不是管教' },
+      { name: '拒绝敏感度', value: '63分/100', comp: '你能接受拒绝，但必须在你的框架内——他温柔地说"我需要空间"，你听到的是"他要逃跑"' },
+      { name: '边界感指数', value: '90%', comp: '你的边界是"你必须听我的"，但他的边界是"你管太多了"——你眼中的关爱，他眼中的控制' },
+      { name: '情绪调节能力', value: '强制压制值78%', comp: '冷战是最爱的武器，一周不理人是常规操作——你的冷静是武器，不是修养' },
+      { name: '自我关怀水平', value: '30分/100', comp: '你照顾自己的方式是"我要赢"——自我关怀？不存在的，你只有"自我保护"' },
+      { name: '亲密恐惧程度', value: '防御指数60%', comp: '你可以很近，但你必须是在上面的那个——你的亲密需要附带控制权' },
+      { name: '关系平等感知', value: '你坐着，他跪着', comp: '你觉得"我让你和我谈恋爱是看得起你"——这不是平等，是权力游戏' }
+    ],
+    selfHelp: ['【失控实验】每周选一件小事完全交给他决定（去哪儿吃饭）。不管结果多烂，都笑着说"挺好的"。', '【情绪记账本】每次你想发火前，先写下来："我想控制他是因为________。"', '【主动示弱练习】试着说一次"我今天好累，你能不能抱抱我"——不需要先赢，才能被爱。'],
+    bestMatch: '贡品怪', brain: 65, selfTalk: '国家级冷战冠军获得者'
+  },
+  {
+    id: 2, name: '游猎怪', en: 'Stray', tag: '游离系', oneLiner: '你撩遍天下，却没一个真心。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你微信里有三个"宝贝"、两个"小可爱"、一个"最近还好吗"。你同时养着好几条鱼，每条都不知道其他鱼的存在。你说"我只是在寻找真爱"，但连你自己都不信。你享受暧昧的刺激，却害怕上岸的平淡。</p><p><strong>【心理手术刀】</strong><br>你不是花心，你是空心。你害怕承诺，因为承诺意味着暴露真实的自己——那个可能不够好的自己。你广撒网，不是为了捕到鱼，而是为了证明"我很受欢迎"。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你像一只蝴蝶，飞过很多花，却从不停留。但蝴蝶也需要一朵可以降落的花。</p>`,
+    halfTruth: '你撩遍天下，却没一个真心。',
+    freeDims: [
+      { name: '依赖指数', value: '18%', compare: '比82%的人更独立', comp: '你不需要任何人，但你享受被多人需要' },
+      { name: '控制倾向', value: '38%', compare: '比12%的游猎怪更有规划', comp: '你控制的是多线并行的时间表，而不是控制某个人' },
+      { name: '自我价值感', value: '90%', compare: '比85%的人更自恋', comp: '你的魅力来自"谁都能撩到"，但数字是虚的' },
+      { name: '沟通模式', value: '花蝴蝶型', compare: '花蝴蝶型，多线并行', comp: '飘来飘去，永远不落地' }
+    ],
+    teaser: '原生家庭影响：可能小时候被冷落过，所以现在用"很多人喜欢我"来填补……',
+    remainingDims: [
+      { name: '安全感来源', value: '池塘数量指数95%', comp: '只要有足够多的人喜欢我，我就不会孤独——你的安全感来自备选名单的数量' },
+      { name: '焦虑触发点', value: '绑定恐惧+220%', comp: '如果只能和一个人在一起，我会窒息——承诺对你来说是监狱' },
+      { name: '原生家庭影响', value: '情感忽视指数82%', comp: '小时候被忽略，所以需要不断从外部获得确认——你在多段关系中寻找小时候缺失的关注' },
+      { name: '恋爱创伤模式', value: '被否定应激指数75%', comp: '被分手后花了两年才走出来，期间换了五个暧昧对象——你用新欢来疗愈旧伤' },
+      { name: '付出与回报认知偏差', value: '投入产出比期望值20%', comp: '保持神秘感才是王道，为什么要付出？——你觉得不付出就不会失去' },
+      { name: '拒绝敏感度', value: '28分/100', comp: '被拒绝？无所谓，还有其他选项——你把拒绝当作"这个人不行"，不是"我不够好"' },
+      { name: '边界感指数', value: '20%', comp: '你根本不知道边界是什么，每段关系都有点越界——你飘到哪，哪就是边界' },
+      { name: '情绪调节能力', value: '逃避指数88%', comp: '不开心就找别人聊，反正池塘里有的是鱼——你不是调节情绪，你是替换情绪来源' },
+      { name: '自我关怀水平', value: '40分/100', comp: '你照顾自己的方式是"让自己看起来很好"——镜子里的形象比内心的感受更重要' },
+      { name: '亲密恐惧程度', value: '95%', comp: '你根本不想亲密，亲密意味着被绑定、被看穿——你的海王属性是恐惧的防御机制' },
+      { name: '关系平等感知', value: '模糊指数85%', comp: '你根本不关心平等不平等，你只关心"我有没有赢"——感情对你来说是游戏，不是连接' }
+    ],
+    selfHelp: ['【清空鱼塘日】选一个下午，把除了"最爱聊的那一个"之外的所有暧昧对象删掉。', '【公开关系挑战】和他拍一张合照，发朋友圈（哪怕分组）。体验"被一个人绑定"的感觉。', '【深度对话练习】连续一周，每天和他聊一个"非表面"话题（童年、恐惧、梦想）。'],
+    bestMatch: '孤岛怪', brain: 12, selfTalk: '国家级海王本王'
+  },
+  {
+    id: 3, name: '黏黏怪', en: 'Glue', tag: '依附系', oneLiner: '你黏到让对方窒息，还觉得自己不够好。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>消息超过十分钟没回，你已经开始脑补他出车祸+被外星人绑架+得了绝症不想连累你。你不光给他发消息，还给他妈发消息、给他朋友发消息。报备行程是基本操作，不接视频就是心里有鬼。</p><p><strong>【心理手术刀】</strong><br>你把依赖包装成深情，把控制美化成关心。你内心有一个随时会被抛弃的警报器，所以要用密集的联系来确认"他还在"。你不是坏，你只是太怕失去了——怕到把对方勒死了还不自知。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你的黏，其实是小时候没被抱够。但现在你可以学着自己抱自己。</p>`,
+    halfTruth: '你黏到让对方窒息，还觉得自己不够好。',
+    freeDims: [
+      { name: '依赖指数', value: '89%', compare: '比87%的藤蔓怪还黏', comp: '他的消息是你情绪的遥控器，他按一下你就切换频道' },
+      { name: '控制倾向', value: '75%', compare: '比73%的风筝怪更有控制欲', comp: '你习惯用"关心"来包装控制，"我只是担心你"是你的经典台词' },
+      { name: '自我价值感', value: '65%', compare: '比35%的人价值感更不稳定', comp: '他夸你，你上天；他冷你，你入地。你的价值没有中间态' },
+      { name: '沟通模式', value: '胶水型', compare: '胶水型，贴死不放', comp: '不断追问、反复确认，把简单对话拉成连续剧' }
+    ],
+    teaser: '原生家庭影响：可能小时候被丢给老人或保姆带大，所以现在极度怕被"丢下"……',
+    remainingDims: [
+      { name: '安全感来源', value: '陪伴依赖指数99%', comp: '异地恋对你来说是死刑——你需要一个能随叫随到的人形挂件' },
+      { name: '焦虑触发点', value: '分离焦虑+350%', comp: '他不回消息=不要我了=世界崩塌——你的焦虑发作不需要理由，只需要他没回复' },
+      { name: '原生家庭影响', value: '依恋焦虑形成期0-3岁', comp: '小时候被送到外婆家，导致极度怕被抛弃——你把所有亲密关系都当成了"可能会被送走"的威胁' },
+      { name: '恋爱创伤模式', value: '被抛弃应激指数95%', comp: '分手后崩溃了半年，觉得没有他活不下去——你把"被爱"当成了活下去的氧气' },
+      { name: '付出与回报认知偏差', value: '沉没成本谬误100%', comp: '我付出这么多，他应该不会离开我吧？——你把付出当保险，却不知道保险也会过期' },
+      { name: '拒绝敏感度', value: '99分/100', comp: '他说"我需要空间"，你听到的是"我想分手"——你能从"嗯"里听出八种不同的分手意图' },
+      { name: '边界感指数', value: '10%', comp: '你的边界是"我们必须零距离"，他的边界是"我需要呼吸"——你的黏是对方的窒息感来源' },
+      { name: '情绪调节能力', value: '外部依赖值95%', comp: '你的情绪稳定靠他续命，他不在你就崩溃——你把自己的心情遥控器交到了他手里' },
+      { name: '自我关怀水平', value: '5分/100', comp: '你根本不知道怎么对自己好，你的世界只有他——你活着是为了经营关系，不是经营自己' },
+      { name: '渴望亲密指数', value: '100%', comp: '你渴望亲密，恨不得二十四小时贴在一起——你的理想是和他长在一起' },
+      { name: '关系平等感知', value: '你附属', comp: '你觉得你属于他，而不是你们是平等的——在感情里，你把自己当成了对方的附属品' }
+    ],
+    selfHelp: ['【三小时闹钟】给自己设一个闹钟，每天黏他的时间不超过3小时。闹钟响了，就去做一件自己的事。', '【闺蜜见证计划】每次想发消息给他之前，先发给闺蜜看。让她帮你判断。', '【独处练习】每天给自己30分钟"手机静音"时间。这段时间里，你只能和自己对话。'],
+    bestMatch: '风筝怪', brain: 93, selfTalk: '国家级人形挂件金奖'
+  },
+  {
+    id: 4, name: '孤岛怪', en: 'Isle', tag: '主导系', oneLiner: '你说人间清醒，其实是不敢靠近。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>"我一个人也挺好""恋爱太麻烦了"——这是你的口头禅。你享受独居、独处、独自旅行。但每次看到别人婚礼、情侣合照，你心里还是会咯噔一下。你嘴硬说"不羡慕"，但偷偷把点赞藏了起来。</p><p><strong>【心理手术刀】</strong><br>你把独立当铠甲，却忘了铠甲也会生锈。你不是不想爱，你是怕爱了会失去自我。你见过太多为爱卑微的人，所以发誓绝不那样。但极端独立，其实是对亲密关系的恐惧。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你像一座孤岛，岛上有茂密森林，风景独好。但偶尔，也可以架一座桥——不是让别人占领你，而是让别人来野餐。</p>`,
+    halfTruth: '你用"人间清醒"来掩饰对亲密关系的渴望。',
+    freeDims: [
+      { name: '依赖指数', value: '12%', compare: '比88%的人更独立', comp: '你几乎不依赖任何人，但心里有一个"求助"按钮，从未按下' },
+      { name: '控制倾向', value: '22%', compare: '比18%的冰柜怪更有边界感', comp: '你只控制自己的边界，把别人挡在城墙外' },
+      { name: '自我价值感', value: '92%', compare: '比90%的狙击怪更自给自足', comp: '你的价值完全来自自身成就，但夜深人静时会有点孤独' },
+      { name: '沟通模式', value: '地堡型', compare: '地堡型，防守为主', comp: '很少主动倾诉，别人敲半天门你才开一条缝' }
+    ],
+    teaser: '原生家庭影响：可能从小被教育"哭是不允许的"，所以学会了把心锁起来……',
+    remainingDims: [
+      { name: '安全感来源', value: '独立依赖指数98%', comp: '不依赖任何人就不会受伤——你的独立是恐惧的防御，你的无坚不摧是害怕被看见' },
+      { name: '焦虑触发点', value: '被突破防线+200%', comp: '他突然问"你到底爱不爱我"，你整个人僵住——你的城墙不是为了防他，是为了防被看穿后的被伤害' },
+      { name: '原生家庭影响', value: '情感表达抑制率92%', comp: '小时候哭被骂，所以学会了把所有情绪藏起来——你现在把"不哭"当成强大的象征，却不知道它也是压抑' },
+      { name: '恋爱创伤模式', value: '被看穿应激指数90%', comp: '曾经敞开的心被狠狠踩碎，从此决定不再打开——你把一次伤害当成了所有亲密关系的剧本' },
+      { name: '付出与回报认知偏差', value: '不付出=不受伤=正确', comp: '为什么要付出？付出最后都会变成武器——你的逻辑是：不付出就不会失去，不敞开就不会被伤害' },
+      { name: '拒绝敏感度', value: '25分/100', comp: '你根本不给别人拒绝你的机会，因为你从不主动——你的被动是自我保护，不是性格' },
+      { name: '边界感指数', value: '95%', comp: '你的边界铜墙铁壁，别人进不来，你也出不去——你把孤独当城堡，却不知道城堡也会变成监狱' },
+      { name: '情绪调节能力', value: '封印指数88%', comp: '你把情绪全部封印，代价是有一天会突然崩溃——你的冷静下面，埋着没有被处理的情绪地雷' },
+      { name: '自我关怀水平', value: '30分/100', comp: '你会照顾自己的基本需求，但不会关心自己的情感——你对自己很残忍，却以为这是坚强' },
+      { name: '亲密恐惧程度', value: '90%', comp: '你能接受恋爱，但无法接受真正的亲密——你可以和人恋爱，但你的心还在城堡里' },
+      { name: '关系平等感知', value: '有距离的平等', comp: '你可以接受平等，但前提是保持距离——你理解的平等是"你不可以靠太近"' }
+    ],
+    selfHelp: ['【主动求助实验】选一件小事，向他求助：帮我拿个快递、帮我拧个瓶盖。观察自己说"谢谢"时的尴尬感。', '【每周开放日】每周让他做一个决定（去哪儿吃饭）。不管选什么，都说"挺好的"。', '【表达需求练习】把"我不需要"换成"我想要"。哪怕只是说"我想你了"。'],
+    bestMatch: '游猎怪', brain: 6, selfTalk: '国家级独居艺术家'
+  },
+  {
+    id: 5, name: '上头怪', en: 'Rush', tag: '能量系', oneLiner: '你上头的速度堪比火箭，下头的速度也堪比火箭。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>刚认识三天，你就想好孩子叫什么了。他随口说一句"你挺有意思"，你能高兴到失眠。你们进展快得像开了16倍速：见面→牵手→接吻→同居→吵架→分手，一个月走完别人三年的路。</p><p><strong>【心理手术刀】</strong><br>你把激情当爱情，把多巴胺当真命。你不是花心，你是太渴望被爱，所以每次遇到一点甜头就飞蛾扑火。你爱上的不是那个人，而是"恋爱中很high"的自己。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你的上头体质，其实是一种生命力。只是需要加个刹车片。下次慢一点，让爱情像煲汤，别像泡面。</p>`,
+    halfTruth: '你上头的速度堪比火箭，下头的速度也堪比火箭。',
+    freeDims: [
+      { name: '依赖指数', value: '78%', compare: '比76%的糖精怪更依赖', comp: '上头时极度依赖，下头时立刻抽离，像坐过山车' },
+      { name: '控制倾向', value: '32%', compare: '比28%的emo怪自控力更强', comp: '你控制不了别人，你连自己都控制不了' },
+      { name: '自我价值感', value: '48%', compare: '比52%的人价值感更波动', comp: '波动极大，对方给你肯定就高，一冷淡就崩塌' },
+      { name: '沟通模式', value: '烟花型', compare: '烟花型，来得快去得也快', comp: '绚烂但短暂，情绪来了什么都敢说，过后像没发生' }
+    ],
+    teaser: '原生家庭影响：可能家里缺乏温暖，所以对"被爱"有极度渴望……',
+    remainingDims: [
+      { name: '安全感来源', value: '激情值依赖指数95%', comp: '只要他在说爱我，我就是安全的——你的安全感不来自存在本身，而来自浓度的变化' },
+      { name: '焦虑触发点', value: '平淡恐惧指数+280%', comp: '他今天怎么没发消息？他不爱我了吗？——你能用一条消息判断全天的生死' },
+      { name: '原生家庭影响', value: '情感忽视指数78%', comp: '小时候父母忙于工作，你学会了用激烈方式争取注意——你现在也在用情绪换关注' },
+      { name: '恋爱创伤模式', value: '被冷落应激指数85%', comp: 'ex总是忽冷忽热，你决定不再当那个被动的人——于是你决定当那个主动忽冷忽热的人' },
+      { name: '付出与回报认知偏差', value: '激情=爱，平淡=不爱', comp: '轰轰烈烈才是真爱，平平淡淡是不爱了——你的爱情需要多巴胺才能维持' },
+      { name: '拒绝敏感度', value: '82分/100', comp: '他的语气稍微冷淡一点，你就准备开始表演——你把"正常"理解为"冷"，把"冷"理解为"要分手"' },
+      { name: '边界感指数', value: '15%', comp: '你根本不要边界，你需要和他融为一体——最好连毛孔都融合在一起' },
+      { name: '情绪调节能力', value: '外部调节依赖93%', comp: '你用情绪波动来测试他爱不爱你——你不是在调节情绪，你是在测试关系' },
+      { name: '自我关怀水平', value: '20分/100', comp: '你的自我价值完全建立在他对你的反应上——他热情你就觉得自己值，他冷淡你就觉得自己废物' },
+      { name: '渴望亲密指数', value: '90%', comp: '你渴望亲密，但用的是破坏性的方式——你的爱像火，烧完就走' },
+      { name: '关系平等感知', value: '依赖共生指数88%', comp: '你离不开他，他也别想离开你——你不是找对象，你是找宿主' }
+    ],
+    selfHelp: ['【一个月冷静期】给自己30天冷静期。在这期间，不说"我爱你"、不换头像、不发朋友圈。', '【写日记】每天写三句话：他今天做了什么？我是什么感受？这符合逻辑吗？', '【建立冷静仪式】想发消息前先深呼吸三次，然后去喝杯水。'],
+    bestMatch: '冰柜怪', brain: 90, selfTalk: '国家级速恋达人'
+  },
+  {
+    id: 6, name: '冰柜怪', en: 'Frost', tag: '游离系', oneLiner: '你的冷静让对方心冷。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>吵架时你面无表情，对方哭得稀里哗啦，你心里毫无波澜。你很少说"我爱你"，更不会主动拥抱。他问"你还爱我吗"，你回"嗯"——就一个字，能把人急死。</p><p><strong>【心理手术刀】</strong><br>你把冷漠当保护色，怕动情就会受伤。小时候可能被告诉"哭是软弱"，于是你把心锁进冰柜，自己都忘了拿出来。你不是没心，你是不敢有心。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>冰柜里其实冻着很多好东西：关心、心疼、吃醋、害怕失去。只是需要一个人帮你解冻。或者，你可以自己调高温度。</p>`,
+    halfTruth: '你的冷静让对方心冷。',
+    freeDims: [
+      { name: '依赖指数', value: '8%', compare: '比92%的人更独立', comp: '你几乎不依赖任何人，像一台独立运转的机器' },
+      { name: '控制倾向', value: '18%', compare: '比12%的深海怪更能控制情绪', comp: '你控制的不是别人，而是自己的情绪不外泄' },
+      { name: '自我价值感', value: '88%', compare: '比82%的人更内部导向', comp: '你内心有坚固的自我评价体系，但别人看不见' },
+      { name: '沟通模式', value: '冰箱型', compare: '冰箱型，外冷内热', comp: '里面东西很多，但门关着，需要别人用力拉开' }
+    ],
+    teaser: '原生家庭影响：可能从小被教育"不要表达感情"，或者家里有人情感暴力……',
+    remainingDims: [
+      { name: '安全感来源', value: '稳定需求指数88%', comp: '不吵架的日子就是好日子——你的安全感来自风平浪静，任何波动都会让你警觉' },
+      { name: '焦虑触发点', value: '冲突恐惧指数+250%', comp: '你宁可委屈自己，也不愿意引发任何冲突——你把和平置于尊严之上，却不知道委屈也会积压成山' },
+      { name: '原生家庭影响', value: '情绪暴力目睹指数92%', comp: '小时候目睹父亲对母亲发火，学会了"闭嘴才能安全"——你现在把沉默当美德，把爆发当灾难' },
+      { name: '恋爱创伤模式', value: '被爆发应激指数85%', comp: '某次真心话换来了对方的咆哮，从此不敢再说——你的沉默不是选择，是条件反射' },
+      { name: '付出与回报认知偏差', value: '付出=维持和平=应该', comp: '我多付出，他就不会生气了吧——你用付出来购买和平，却不知道这是在贿赂关系' },
+      { name: '拒绝敏感度', value: '58分/100', comp: '你能接受拒绝，但会默默记在心里——你不说，但你会用别的方式表达不满' },
+      { name: '边界感指数', value: '25%', comp: '你很难拒绝别人，因为拒绝意味着冲突——你的边界是"别人定的"，不是你自己' },
+      { name: '情绪调节能力', value: '压抑指数90%', comp: '你把所有的委屈吞下去，微笑面对一切——你的情绪没有出口，只能向内攻击自己' },
+      { name: '自我关怀水平', value: '35分/100', comp: '你不知道怎么做让自己开心，你只会让别人开心——你对自己很吝啬，对别人很大方' },
+      { name: '亲密恐惧程度', value: '50%', comp: '你能亲密，但会在关键时刻退缩——你想靠近，但又怕爆发，所以只能保持距离' },
+      { name: '关系平等感知', value: '你低一级指数85%', comp: '你觉得自己不配被珍惜，你需要通过付出来证明价值——你不接受"无条件的爱"这个概念' }
+    ],
+    selfHelp: ['【每日一句】每天对他说一句表达感情的话，不用多，就一句。可以是"今天想你"或"你今天真好看"。', '【情绪温度计】当你想说"随便"的时候，强迫自己改成"我更喜欢……"。', '【身体语言练习】每天主动拥抱一次。哪怕僵硬，也要张开手臂。这是作业。'],
+    bestMatch: '上头怪', brain: 4, selfTalk: '国家级制冷大师'
+  },
+  {
+    id: 7, name: '暖阳怪', en: 'Sol', tag: '能量系', oneLiner: '你照亮了所有人，唯独没照亮自己。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你是朋友圈里的情感咨询师，谁的恋爱问题你都能分析得头头是道。朋友失恋找你哭，你陪聊到凌晨。轮到自己，你总是当"救火队员"：他心情不好你哄，他生病你照顾。你帮所有人解决问题，却忘了自己也需要被解决。</p><p><strong>【心理手术刀】</strong><br>你把温暖都给出去，却留了寒冷给自己。你以为"被需要"就是"被爱"，但这两者不是等号。你不是无私，你是不敢索取——怕一开口，就显得自己不够好了。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你像一个小太阳，照得很远，但自己也会冷。下次有人问你"还好吗"，试着说"不太好"——会发现，天不会塌。</p>`,
+    halfTruth: '你照亮了所有人，唯独没照亮自己。',
+    freeDims: [
+      { name: '依赖指数', value: '42%', compare: '比58%的人更平衡', comp: '你不依赖别人，但别人依赖你。你享受这种被需要' },
+      { name: '控制倾向', value: '33%', compare: '比67%的人控制欲更低', comp: '你控制的是"不要麻烦别人"，本质是控制索取欲' },
+      { name: '自我价值感', value: '62%', compare: '比38%的人更依赖反馈', comp: '只有被需要时你才觉得自己有价值，闲下来就空虚' },
+      { name: '沟通模式', value: '护士型', compare: '护士型，照顾者模式', comp: '优先照顾对方感受，压抑自己的需求' }
+    ],
+    teaser: '原生家庭影响：可能小时候被教育"要对别人好，才会有好人缘"……',
+    remainingDims: [
+      { name: '安全感来源', value: '被别人需要', comp: '只要他还需要我，我就是有价值的' },
+      { name: '焦虑触发点', value: '不被需要恐惧指数+220%', comp: '他今天没让我帮忙，你是不是不需要我了？——你的焦虑不在于他不爱，在于他不需要你' },
+      { name: '原生家庭影响', value: '讨好习得指数95%', comp: '小时候只有"乖"才能获得父母关注——你现在把"讨好"当成获取爱的唯一方式' },
+      { name: '恋爱创伤模式', value: '被利用应激指数90%', comp: '被前任当免费保姆使唤了两年——你用付出来留住人，却留不住心' },
+      { name: '付出与回报认知偏差', value: '付出=价值，期望回报率300%', comp: '我对他这么好，他一定会珍惜我吧？——你对投入产出比有严重的误解' },
+      { name: '拒绝敏感度', value: '65分/100', comp: '你不太会拒绝，因为你怕让他失望——你把"被需要"当救命稻草，抓住了就不肯放' },
+      { name: '边界感指数', value: '5%', comp: '你的边界就是"没有边界"，他的需求就是你的边界——你的底线是"他开心就好"' },
+      { name: '情绪调节能力', value: '透支模式98%', comp: '你通过照顾他来获得安全感，而不是照顾自己——你把自己的情绪完全托管给了他' },
+      { name: '自我关怀水平', value: '10分/100', comp: '你根本不会对自己好，所有精力都放在他身上——你对自己抠门到极致，对他却挥金如土' },
+      { name: '亲密恐惧程度', value: '30%', comp: '你能亲密，但总是那个照顾者的角色——你允许亲密，但不允许自己被照顾' },
+      { name: '关系平等感知', value: '你低他高指数92%', comp: '你觉得他高高在上，你需要通过付出来缩短距离——你不接受平等，因为你觉得自己不配' }
+    ],
+    selfHelp: ['【每日索取清单】每天向他要求一件小事：帮我拿快递、给我倒杯水、抱我一下。练习开口。', '【自我关爱时间】每天给自己30分钟，不看手机，不回消息，只做让自己开心的事。', '【需求表达训练】把"我都可以"换成"我想要……"。'],
+    bestMatch: '深海怪', brain: 58, selfTalk: '国家级最佳陪伴奖'
+  },
+  {
+    id: 8, name: 'emo怪', en: 'Echo', tag: '依附系', oneLiner: '你的深夜emo，对方第二天早上只看到一堆问号。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>半夜两点发伤感文案，配一张糊得看不清的月亮图。对方问"你怎么了"，你回"没事"——其实内心早已上演八百集虐恋大戏。你享受心碎的感觉，因为觉得"痛才是爱"。</p><p><strong>【心理手术刀】</strong><br>你把emo当浪漫，把痛苦当深情。你内心住着一个"如果我不够惨，就不会被关注"的小孩。你不是作，你只是习惯了用悲伤来感受存在。快乐对你来说太轻了，撑不起你的重量。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你的敏感是天赋，但不要把它变成武器刺伤自己。试着把"我好难过"改成"我现在需要帮助"——你会发现，有人愿意听。</p>`,
+    halfTruth: '你的深夜emo，对方第二天早上只看到一堆问号。',
+    freeDims: [
+      { name: '依赖指数', value: '83%', compare: '比81%的黏黏怪更情绪依赖', comp: '你的情绪完全依赖他的反应，他稍冷淡你就跌入谷底' },
+      { name: '控制倾向', value: '22%', compare: '比78%的人控制欲更低', comp: '你控制的不是他，而是通过自我伤害来博取关注' },
+      { name: '自我价值感', value: '24%', compare: '比76%的人价值感更依赖对方', comp: '你觉得只有被伤害、被抛弃，才证明爱过' },
+      { name: '沟通模式', value: '琼瑶型', compare: '琼瑶型，情绪放大镜', comp: '把小事放大成生死离别，用戏剧化的方式表达需求' }
+    ],
+    teaser: '原生家庭影响：可能小时候哭的时候没人理，所以现在要哭得更大声……',
+    remainingDims: [
+      { name: '安全感来源', value: '被关注', comp: '只要你还在乎我，我就是安全的' },
+      { name: '焦虑触发点', value: '被忽视', comp: '他没看到我的消息？他是不是不爱我了？' },
+      { name: '原生家庭影响', value: '被忽视', comp: '小时候哭闹才能获得关注，所以学会了情绪化的方式' },
+      { name: '恋爱创伤模式', value: '被忽略', comp: 'ex总是忽略你的情绪需求，所以你学会了更激烈的表达' },
+      { name: '付出与回报认知偏差', value: '情绪化=被在乎', comp: '我闹是因为我在乎，你懂不懂？' },
+      { name: '拒绝敏感度', value: '极高', comp: '他能用一个"哦"让你失眠到凌晨三点' },
+      { name: '边界感指数', value: '15%', comp: '你的情绪就是他的责任，他必须负责到底' },
+      { name: '情绪调节能力', value: '戏剧化', comp: '你用情绪波动来测试关系的温度' },
+      { name: '自我关怀水平', value: '15%', comp: '你不会照顾自己，你需要他来照顾你的情绪' },
+      { name: '亲密恐惧程度', value: '25%', comp: '你渴望亲密，但用的是伤害关系的方式' },
+      { name: '关系平等感知', value: '你较弱', comp: '你觉得你需要通过情绪来控制他，因为你没有其他筹码——你用情绪当武器，却不知道真正的话语权不是这样来的' }
+    ],
+    selfHelp: ['【情绪日记】每天记录情绪触发点，而不是发朋友圈。给自己看，让情绪流走。', '【白天表达练习】试着在白天表达需求，而不是等到半夜。', '【求助训练】下次想说"没事"的时候，强迫自己说一件真实的糟心事。'],
+    bestMatch: '狙击怪', brain: 99, selfTalk: '国家级深夜emo冠军'
+  },
+  {
+    id: 9, name: '盲盒怪', en: 'Box', tag: '游离系', oneLiner: '你永远在选择，永远不确定。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你谈恋爱像开盲盒——永远期待下一个更好。他送你的礼物用了三个月还没拆完，因为"万一还有更好的呢"。你对现任的不满，永远是对前任的怀念和对下一个的期待。</p><p><strong>【心理手术刀】</strong><br>你把"下一个"当成救命稻草，却不知道每一个现任都会变成前任。你不是在寻找真爱，你是在用"选择权"来掩盖"不会经营"的事实。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>盲盒的乐趣是打开的那一刻，但真正的幸福是和一个确定的人，一起变老。试着把开盲盒变成养盆栽——每天浇水，看着它慢慢长大。</p>`,
+    halfTruth: '你永远在选择，永远不确定。',
+    freeDims: [
+      { name: '依赖指数', value: '35%', compare: '比65%的人更回避依赖', comp: '你不确定要不要依赖他，所以一直保持观望' },
+      { name: '控制倾向', value: '28%', compare: '比72%的人控制欲更低', comp: '你控制的是"不要投入太深"，随时准备撤退' },
+      { name: '自我价值感', value: '75%', compare: '比25%的人更追求选择权', comp: '你觉得"选择多=我优秀"，但选择太多反而让你无法享受任何一个' },
+      { name: '沟通模式', value: '试探型', compare: '试探型，暗中观察', comp: '永远在试探对方底线，从不坦诚表达需求' }
+    ],
+    teaser: '原生家庭影响：可能小时候家里经常有意外情况，让你习惯了不确定性……',
+    remainingDims: [
+      { name: '安全感来源', value: '新鲜感依赖指数92%', comp: '只要还有新鲜感，我就是安全的——你的安全感来自未知，未知才是你的舒适区' },
+      { name: '焦虑触发点', value: '确定恐惧+200%', comp: '关系一旦确定下来，你开始感到窒息——承诺对你来说是画地为牢' },
+      { name: '原生家庭影响', value: '不可预测环境适应指数88%', comp: '小时候家里总是有意外，你习惯了不确定——你现在把"不稳定"当常态，把"确定"当威胁' },
+      { name: '恋爱创伤模式', value: '被困住应激指数85%', comp: '上一段关系因为"太确定"而崩溃，你决定不再重蹈——你把"受伤害"归咎于"确定"，而不是不会经营' },
+      { name: '付出与回报认知偏差', value: '新鲜感=价值，探索期期望200%', comp: '为什么要深入了解？了解多了就没意思了——你把蜻蜓点水当智慧，把深度了解当冒险' },
+      { name: '拒绝敏感度', value: '30分/100', comp: '被拒绝？正好，还有其他选项——你把拒绝当作"及时止损"，而不是反思的机会' },
+      { name: '边界感指数', value: '50%', comp: '你想近就近，想远就远，完全看心情——你的边界是"我高不高兴"，不是"我接不接受"' },
+      { name: '情绪调节能力', value: '逃避指数90%', comp: '遇到问题就换人，而不是解决问题——你不是解决问题，你是在解决提出问题的人' },
+      { name: '自我关怀水平', value: '35分/100', comp: '你通过"还有更好的"来安慰自己——但如果每一个都换，最后你会发现最好的是"下一个"' },
+      { name: '承诺恐惧程度', value: '95%', comp: '你根本不想承诺，你只想"在选择中"——你害怕的不是结婚，是和一个确定的人绑定' },
+      { name: '关系平等感知', value: '模糊指数80%', comp: '你根本不关心平等不平等，你只关心"这个选择值不值"——感情在你这里是IQ测试，不是情感连接' }
+    ],
+    selfHelp: ['【断舍离练习】删掉三个dating app，只留一个。从减少选择开始。', '【三个月承诺】和一个确定的人约定：三个月内不换人。看看自己能不能做到。', '【感恩日记】每天睡前写下他做的三件小事。培养"看见已有的"而不是"想要未得的"。'],
+    bestMatch: '恒温怪', brain: 55, selfTalk: '国家级开盲盒专业户'
+  },
+  {
+    id: 10, name: '恒温怪', en: 'Steady', tag: '主导系', oneLiner: '你的稳定让对方觉得像和白开水谈恋爱。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你从不吵架，但也从不热情。每天打卡式问候"吃了吗""睡了吗""今天开心吗"，像AI客服一样稳定，但也像AI一样无趣。你送礼物永远实用（保温杯、充电宝、袜子），从不浪漫。</p><p><strong>【心理手术刀】</strong><br>你把平淡当美德，但对方想要的是心跳。你以为"不折腾"就是爱，却忘了爱需要偶尔的冲动。你不是不爱，你是不敢冒险——怕出错，怕失控。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>稳定是关系的基石，但不是全部。试着在平淡里加一点糖——不用很多，偶尔说一句"你今天真好看"就够了。</p>`,
+    halfTruth: '你的稳定让对方觉得像和白开水谈恋爱。',
+    freeDims: [
+      { name: '依赖指数', value: '48%', compare: '比52%的人更平衡', comp: '你需要陪伴，但不需要激情。你更像室友而非恋人' },
+      { name: '控制倾向', value: '25%', compare: '比75%的人控制欲更低', comp: '你几乎不控制，你只是没有变化的动力' },
+      { name: '自我价值感', value: '72%', compare: '比28%的人更追求稳定', comp: '你觉得"稳定付出"就是爱，但对方觉得是义务' },
+      { name: '沟通模式', value: '天气预报型', compare: '天气预报型，可预测', comp: '每日重复，毫无新意' }
+    ],
+    teaser: '原生家庭影响：可能从小在稳定的、有规矩的家庭长大，习惯了按部就班……',
+    remainingDims: [
+      { name: '安全感来源', value: '规律依赖指数90%', comp: '每天固定早安晚安，这就是安全感——你的安全感来自可预测，不是来自连接' },
+      { name: '焦虑触发点', value: '打破规律焦虑+180%', comp: '他今天突然没发消息，你开始恐慌——你的焦虑来自不确定，不是来自不关心' },
+      { name: '原生家庭影响', value: '秩序建立指数92%', comp: '从小在可预测的环境中长大，不喜欢意外——你现在把"计划"当安全，把"变化"当威胁' },
+      { name: '恋爱创伤模式', value: '被打破预期应激85%', comp: '某次期待中的约会突然被取消，你崩溃了一周——你把"按计划来"当成爱的证明' },
+      { name: '付出与回报认知偏差', value: '投资=期待固定回报', comp: '我对你好，你必须同样对我好——你认为感情是契约，不是吸引' },
+      { name: '拒绝敏感度', value: '55分/100', comp: '你能接受拒绝，但会反复回想——你的自我怀疑来自"计划被打乱"，不是"他不爱我"' },
+      { name: '边界感指数', value: '45%', comp: '你有边界，但有时候会越过别人的边界——你的边界是"按我的方式"，不是"尊重对方"' },
+      { name: '情绪调节能力', value: '稳定压抑指数85%', comp: '你的情绪像温度计，可以预测但缺乏激情——你把稳定当目标，却忘了情绪波动才是活着' },
+      { name: '自我关怀水平', value: '50分/100', comp: '你知道怎么照顾自己，但有时候会忘记——你对自己像对室友，不够用心' },
+      { name: '亲密恐惧程度', value: '35%', comp: '你能亲密，但偶尔会莫名其妙想逃——你害怕的不是亲密，是亲密后的"失控"' },
+      { name: '关系平等感知', value: '计较指数78%', comp: '你会计算谁付出多谁付出少——你认为感情是会计账本，不是情感账户' }
+    ],
+    selfHelp: ['【惊喜计划】每周做一件意料之外的事：突然拥抱、突然说"我想你了"、突然买束花。', '【情绪表达练习】把"嗯"改成"我很开心"或"我有点想你"。练习表达情绪。', '【制造心跳】偶尔来一次"说走就走的约会"，不顾划不划算，只管浪不浪漫。'],
+    bestMatch: '盲盒怪', brain: 28, selfTalk: '国家级恒温器'
+  },
+  {
+    id: 11, name: '狙击怪', en: 'Snipe', tag: '主导系', oneLiner: '你总在追求，永远得不到。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你看上的人，三天内必须拿下。你精通各种套路：欲擒故纵、推拉术、冷读、制造偶遇。但到手后，你突然就没了兴趣，又开始寻找下一个目标。你以为自己是情圣，其实就是个无法建立深度关系的可怜虫。</p><p><strong>【心理手术刀】</strong><br>你享受的是征服的快感，而不是爱情本身。你把恋爱当成打游戏，通关就换下一个。你内心极度缺乏安全感，所以需要不断通过"拿下新人"来证明自己的魅力。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>你擅长狩猎，却不擅长经营。但最长情的猎手，是守着一片森林的人。试着把枪放下，种一棵树——等它慢慢长大。</p>`,
+    halfTruth: '你总在追求，永远得不到。',
+    freeDims: [
+      { name: '依赖指数', value: '9%', compare: '比91%的人更独立', comp: '你不需要任何人，你需要的是猎物' },
+      { name: '控制倾向', value: '85%', compare: '比83%的藤蔓怪控制欲更强', comp: '你控制追求的节奏、话术、时机，步步为营' },
+      { name: '自我价值感', value: '96%', compare: '比94%的游猎怪更追求成就', comp: '只有"拿下"才能证明你的魅力，拿不下就崩溃' },
+      { name: '沟通模式', value: '策略型', compare: '策略型，每句话都算计', comp: '每句话都经过计算，从不用真心' }
+    ],
+    teaser: '原生家庭影响：可能小时候被迫"察言观色"，所以现在特别擅长读人和控制……',
+    remainingDims: [
+      { name: '安全感来源', value: '掌控感指数95%', comp: '只要我在暗处观察，我就不会被动——你的安全感来自信息不对等，不是来自信任' },
+      { name: '焦虑触发点', value: '计划外事件+200%', comp: '他突然做了一件我没预测到的事，我慌了——你的焦虑来自"失控"，不是来自"不爱"' },
+      { name: '原生家庭影响', value: '高压监控环境适应指数93%', comp: '小时候必须准确读懂父母情绪才能避免挨骂——你现在把"读人"当生存技能，把"控制"当安全措施' },
+      { name: '恋爱创伤模式', value: '被算计应激指数92%', comp: '发现ex同时和多人交往，对人失去了信任——你把"全员恶人"当认知，再也不肯翻开底牌' },
+      { name: '付出与回报认知偏差', value: '策略性投入，期望回报率250%', comp: '我的付出是为了让他更离不开我——你把感情当投资，把对方当项目，而不是当人' },
+      { name: '拒绝敏感度', value: '75分/100', comp: '你能从他的语气里读出拒绝的信号——你把"读心"当专长，却忘了"想多了"也会伤害自己' },
+      { name: '边界感指数', value: '60%', comp: '你能读懂别人的边界，但你会试探并跨越——你的边界是"我可以"，别人的边界是"我试试看"' },
+      { name: '情绪调节能力', value: '理性压制指数88%', comp: '你用理性来处理情绪，而不是感受它——你把情绪当敌人，从不把它们当信使' },
+      { name: '自我关怀水平', value: '45分/100', comp: '你照顾自己的方式是"让自己变得更好"——但这个"更好"是为了控制，不是为了接纳' },
+      { name: '亲密恐惧程度', value: '55%', comp: '你能亲密，但害怕被看穿后失去控制权——你允许身体靠近，但不允许灵魂靠近' },
+      { name: '关系平等感知', value: '暗中操控指数85%', comp: '你表面上接受平等，实际上想要控制局面——你的爱是精心设计的棋局，不是真实的连接' }
+    ],
+    selfHelp: ['【猎枪入库】把dating app删掉，只保留一个真实的人。强迫自己专注。', '【真心话练习】和他聊天时，禁止用任何套路和话术。想说什么就说什么，坚持一周。', '【长跑挑战】给自己一个目标：和一个确定的人，认真相处6个月。禁止换人。'],
+    bestMatch: '暖阳怪', brain: 14, selfTalk: '国家级狙击手'
+  },
+  {
+    id: 12, name: '藤蔓怪', en: 'Vine', tag: '依附系', oneLiner: '你缠得太紧，对方只能逃。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>确定关系后，你恨不得24小时黏在一起。他去哪儿你都要跟，他朋友聚会你要视频查岗，他出差你要跟着去。你以为这是爱，其实是寄生。你没有了对方，就像藤蔓没有树——只能趴在地上。</p><p><strong>【心理手术刀】</strong><br>你把爱情当氧气，没有对方你就无法呼吸。你不是坏，你只是没有自己的生活。你害怕独处，因为独处时你会面对那个空洞的自己。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>藤蔓也可以自己长成树。试着把缠着他的时间分一半给自己——你会发现，自己也能开花。</p>`,
+    halfTruth: '你缠得太紧，对方只能逃。',
+    freeDims: [
+      { name: '依赖指数', value: '97%', compare: '比95%的黏黏怪还依赖', comp: '你没他活不下去，像手机没电' },
+      { name: '控制倾向', value: '88%', compare: '比86%的控场怪控制欲更强', comp: '你用纠缠来控制对方，让他无法呼吸' },
+      { name: '自我价值感', value: '12%', compare: '比88%的人价值感更低', comp: '你的价值完全绑在他身上，他皱个眉你就觉得自己该死' },
+      { name: '沟通模式', value: '狂轰滥炸型', compare: '狂轰滥炸型，消息轰炸', comp: '消息轰炸、连环call、定位追踪' }
+    ],
+    teaser: '原生家庭影响：可能从小缺乏安全感，见过"没钱"的苦，所以极度渴望经济稳定……',
+    remainingDims: [
+      { name: '安全感来源', value: '他不能走', comp: '你用各种方式绑住他，因为他是你安全感的来源' },
+      { name: '焦虑触发点', value: '他自由', comp: '他出门没带手机，你已经开始脑补他跑了' },
+      { name: '原生家庭影响', value: '经济不安全感指数94%', comp: '小时候经历过贫穷，所以对"稳定"有执念——你把对方当长期饭票，不是当爱人' },
+      { name: '恋爱创伤模式', value: '被抛弃应激指数98%', comp: '被分手后没有安全感，所以下一个人要抓紧——你把"抓紧"当安全，却不知道越抓紧越窒息' },
+      { name: '付出与回报认知偏差', value: '绑定=安全，沉没成本谬误100%', comp: '我付出越多，他就越跑不掉——你用付出来购买保险，保险公司的名字叫"他不能走"' },
+      { name: '拒绝敏感度', value: '99分/100', comp: '他对别人笑一下，你都觉得他在找下家——你能从他的一个眼神里写出三十集的出轨剧本' },
+      { name: '边界感指数', value: '0%', comp: '你的边界是"我们之间不能有秘密"，他的边界是"我需要隐私"——你把透明当亲密，却不知道这是剥夺' },
+      { name: '情绪调节能力', value: '外部依赖指数99%', comp: '你的情绪完全绑定在他身上——他的心情就是你的心情，他的态度就是你的温度' },
+      { name: '自我关怀水平', value: '5分/100', comp: '你完全没有自己，你的人生就是围着他转——你的日历上只有"他"，没有"我"' },
+      { name: '渴望亲密指数', value: '100%', comp: '你极度需要亲密，恨不得二十四小时监控——你的理想是和他长在一起，有同一个手机、同一个密码、同一个人生' },
+      { name: '关系平等感知', value: '他是主人指数95%', comp: '你觉得你属于他，他去哪你就跟到哪——你不把自己当女朋友，当成了他的附属品' }
+    ],
+    selfHelp: ['【半天独立计划】每周给自己半天时间，完全不联系他。去做一件只属于自己的事。', '【兴趣开发】重新捡起一个单身时的爱好，或者开发一个新的。你需要和他无关的生活。', '【社交独立】和朋友聚会时不带他，不报备，不发照片。你有自己的圈子。'],
+    bestMatch: '风筝怪', brain: 100, selfTalk: '国家级人形藤蔓'
+  },
+  {
+    id: 13, name: '风筝怪', en: 'Kite', tag: '游离系', oneLiner: '你飘忽不定，让对方没有安全感。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你想飞，又怕断线；想落，又不甘心。恋爱中你总是忽冷忽热：上一秒说"我们结婚吧"，下一秒说"我觉得一个人挺好"。你让对方摸不着头脑，其实你自己也摸不着。</p><p><strong>【心理手术刀】</strong><br>你渴望亲密，又害怕失去自由。你不是作，你只是还没找到平衡点。你像一只风筝，线在对方手里，但你又想自己飞。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>飞和落可以共存。和对方约定一个暗号："放风筝"代表你需要空间，"收线"代表你需要陪伴。这样他懂，你也安心。</p>`,
+    halfTruth: '你飘忽不定，让对方没有安全感。',
+    freeDims: [
+      { name: '依赖指数', value: '62%', compare: '比38%的人更矛盾依赖', comp: '想依赖又怕依赖，像站在门口犹豫要不要进去' },
+      { name: '控制倾向', value: '52%', compare: '比48%的人更在意距离感', comp: '你控制的是距离，忽远忽近，像玩橡皮筋' },
+      { name: '自我价值感', value: '58%', compare: '比42%的人更波动', comp: '时而自信"我独立"，时而自卑"我没人要"' },
+      { name: '沟通模式', value: '风向型', compare: '风向型，忽冷忽热', comp: '话语反复，今天说东明天说西' }
+    ],
+    teaser: '原生家庭影响：可能小时候家里管得太严，所以现在极度渴望自由……',
+    remainingDims: [
+      { name: '安全感来源', value: '自由指数依赖97%', comp: '只要不被绑定，我就是安全的——你的安全感来自"随时可以跑"，不是来自"我想留下"' },
+      { name: '焦虑触发点', value: '束缚恐惧+280%', comp: '他说"你是我的人"，你听了想逃——承诺对你来说是束缚绳，不是连接线' },
+      { name: '原生家庭影响', value: '控制创伤指数94%', comp: '小时候被管太多，所以现在对任何束缚过敏——你把"自由"当解药，却不知道它也会变成另一种牢笼' },
+      { name: '恋爱创伤模式', value: '被限制应激指数92%', comp: '前任的控制欲让你窒息，你决定再也不被绑定——你把"不能再被控制"当信条，却把它用成了新的枷锁' },
+      { name: '付出与回报认知偏差', value: '距离=安全，投入期望值20%', comp: '不深入就不会受伤，不绑定就不会窒息——你的逻辑是"保持距离=减少伤害"，却不知道距离也会减少幸福' },
+      { name: '拒绝敏感度', value: '28分/100', comp: '你需要距离，所以拒绝对你来说是安全的——你把"拒绝"当防御，把"被靠近"当威胁' },
+      { name: '边界感指数', value: '80%', comp: '你有强烈的边界感，但有时候过度防御——你的城墙太高，连想进来的人也被挡住了' },
+      { name: '情绪调节能力', value: '抽离指数90%', comp: '你用距离来调节情绪，而不是面对——你把"逃避"当成熟，把"面对"当冒险' },
+      { name: '自我关怀水平', value: '55分/100', comp: '你喜欢一个人，但有时候也会孤独——你的独处是习惯，不是享受' },
+      { name: '亲密恐惧程度', value: '90%', comp: '你需要亲密，但你的模式是"推开才能呼吸"——你的亲密恐惧不是不想，是不敢' },
+      { name: '关系平等感知', value: '保持距离指数88%', comp: '你觉得平等就是"我们各自独立，谁也不属于谁"——你把"独立"当目标，却忘了真正的平等是"互相依赖"' }
+    ],
+    selfHelp: ['【暗号约定】和他约定："我需要空间"="放风筝"，"我需要陪伴"="收线"。用暗号代替猜测。', '【每周坦白】每周选择一个时刻，坦诚告诉他你这周是想飞还是想落。别让他猜。', '【独处时光】每天给自己30分钟"风筝时间"：完全一个人，不联系任何人。'],
+    bestMatch: '藤蔓怪', brain: 55, selfTalk: '国家级飘摇选手'
+  },
+  {
+    id: 14, name: '糖精怪', en: 'Suger', tag: '能量系', oneLiner: '你的糖精甜到发苦，对方可能早腻了。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你说话永远带波浪号~ 朋友圈全是情侣照~ 每句话都要加"宝贝""亲亲""爱你哟"。你以为这是甜，其实有点齁。你每天都想收到花、惊喜、浪漫晚餐，像活在偶像剧里。现实中的平淡，你一律视为"不爱了"。</p><p><strong>【心理手术刀】</strong><br>你把爱情当偶像剧，每天都要演出甜蜜。你不是假，你只是害怕平淡。平淡对你来说等于无聊，无聊等于死亡。所以你不断制造糖分，却忘了糖吃多了会腻。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>甜蜜是糖，但不是主食。试着每周过一天"无糖日"——不秀恩爱、不说肉麻话，就安安静静待着。你会发现，平淡也有回甘。</p>`,
+    halfTruth: '你的糖精甜到发苦，对方可能早腻了。',
+    freeDims: [
+      { name: '依赖指数', value: '74%', compare: '比72%的上头怪更依赖', comp: '你需要对方配合演出甜蜜，否则你就觉得不爱了' },
+      { name: '控制倾向', value: '63%', compare: '比37%的人更要求浪漫', comp: '你控制的是互动的形式（必须甜、必须浪漫）' },
+      { name: '自我价值感', value: '68%', compare: '比32%的人更依赖外部认可', comp: '只有被宠、被夸，你才觉得自己有魅力' },
+      { name: '沟通模式', value: '偶像剧型', compare: '偶像剧型，戏精附体', comp: '夸张化情绪，追求戏剧效果' }
+    ],
+    teaser: '原生家庭影响：可能从小被教育"要会来事儿"，所以练就了一身讨好技能……',
+    remainingDims: [
+      { name: '安全感来源', value: '外部评价依赖指数95%', comp: '只要他开心，我就是安全的——你的晴雨表是他脸上的表情，不是你心里的感受' },
+      { name: '焦虑触发点', value: '被评价焦虑+250%', comp: '他皱眉一下，你就开始反省自己哪里做错了——你的自我怀疑来自"我够不够好"，不是"他爱不爱我"' },
+      { name: '原生家庭影响', value: '表演习得指数95%', comp: '小时候必须"会来事儿"才能获得父母认可——你现在把"表演"当亲密，把"真实"当危险' },
+      { name: '恋爱创伤模式', value: '被差评应激指数88%', comp: '精心准备的惊喜被说"幼稚"，从此学会揣摩——你把"揣摩"当技能，却忘了真心不需要演技' },
+      { name: '付出与回报认知偏差', value: '甜度=被爱程度，甜蜜KPI期望值200%', comp: '我越甜，他就越离不开我——你认为感情需要 KPI，需要考核，需要及格线' },
+      { name: '拒绝敏感度', value: '80分/100', comp: '他的冷淡会让你立刻收回所有热情——你把"冷淡"当拒绝，把"正常"当冷漠' },
+      { name: '边界感指数', value: '10%', comp: '你的边界是"他满意"，他的边界是"你太黏"——你的底线是"我不能让他不开心"' },
+      { name: '情绪调节能力', value: '糖分调节指数90%', comp: '你用甜蜜来调节气氛，而不是处理真实情绪——你的情绪被糖分覆盖，不是被处理' },
+      { name: '自我关怀水平', value: '20分/100', comp: '你的自我价值建立在"他觉得我好不好"——你的自信来自外部，不来自内部' },
+      { name: '亲密恐惧程度', value: '40%', comp: '你能亲密，但害怕真实情绪被看到——你允许身体靠近，但面具后面的你不能被看见' },
+      { name: '关系平等感知', value: '你低于他指数92%', comp: '你觉得你需要配得上他，所以要加倍努力——你不接受"我本来就很值得"，你只接受"我努力才值得"' }
+    ],
+    selfHelp: ['【无糖日】每周选一天，不说"宝贝"、不发亲亲表情、不发朋友圈。就正常说话、正常吃饭。', '【真实情绪练习】试着表达一次真实的"不太好"的情绪，而不是永远在甜蜜面具下。', '【独处时光】每天给自己一段"不表演"的时间，不需要甜美、可爱、开心——就做自己。'],
+    bestMatch: '冰柜怪', brain: 86, selfTalk: '国家级糖精超标选手'
+  },
+  {
+    id: 15, name: '深海怪', en: 'Abyss', tag: '能量系', oneLiner: '你的爱太深，需要潜水员才能发现。',
+    freeDesc: `<p><strong>【现象场景】</strong><br>你的爱像深海，表面风平浪静，底下暗流涌动。你从不主动说爱，但心里早已为他建了一座城。你为他做了很多：记住他所有喜好、偷偷帮他解决难题。但他可能完全不知道——因为你从不表达。</p><p><strong>【心理手术刀】</strong><br>你以为深沉就是深情，其实对方可能根本看不到你的城。你不是不爱，你是不敢表达。你怕说出来就不珍贵了，怕被拒绝就失去一切。</p><p class="intro-warm">💡 <strong>温柔翻转</strong><br>深海很美，但需要潜水员才能看到。你可以偶尔浮出水面，给他一个信号——比如直接说"我今天很想你"。</p>`,
+    halfTruth: '你的爱太深，需要潜水员才能发现。',
+    freeDims: [
+      { name: '依赖指数', value: '44%', compare: '比56%的人更独立', comp: '你不依赖，但你深情。你内心有海，但别人看不到' },
+      { name: '控制倾向', value: '21%', compare: '比79%的人控制欲更低', comp: '你几乎不控制，你只是被动等待' },
+      { name: '自我价值感', value: '75%', compare: '比25%的人更内部导向', comp: '你内心充盈，不需要外界肯定，但对方会误以为你冷漠' },
+      { name: '沟通模式', value: '潜艇型', compare: '潜艇型，潜伏水面下', comp: '一直在水下，偶尔上浮发个信号' }
+    ],
+    teaser: '原生家庭影响：可能小时候说出真心话被伤害过，所以学会了"闭嘴最安全"……',
+    remainingDims: [
+      { name: '安全感来源', value: '内部自足指数92%', comp: '我不需要任何人，我自己就是安全感——你的独立是盔甲，不是选择' },
+      { name: '焦虑触发点', value: '被看穿恐惧+250%', comp: '他问我"你在想什么"，我假装没事——你用"没事"来筑墙，但墙里的人也想被看见' },
+      { name: '原生家庭影响', value: '情感创伤形成指数93%', comp: '小时候说真心话被嘲笑，所以学会了沉默——你把"沉默"当安全，把"表达"当冒险' },
+      { name: '恋爱创伤模式', value: '被拒绝应激指数95%', comp: '曾经敞开的心被狠狠踩碎，从此决定沉默——你把一次伤害当成了所有未来的剧本' },
+      { name: '付出与回报认知偏差', value: '沉默=保护，敞开=危险', comp: '不表达就不会被拒绝，不给出就不会失望——你的逻辑是"不给就不失"，但也不得' },
+      { name: '拒绝敏感度', value: '58分/100', comp: '你能接受拒绝，但会默默远离——你把"离开"当防御，不把"沟通"当选项' },
+      { name: '边界感指数', value: '85%', comp: '你有坚固的边界，别人很难进来——你的城墙很高，但里面的人也因此被关住了' },
+      { name: '情绪调节能力', value: '压抑指数92%', comp: '你把情绪都藏在深处，偶尔在夜里浮上来——你的情绪不是没有，是在排队等着爆发' },
+      { name: '自我关怀水平', value: '40分/100', comp: '你会照顾自己的基本需求，但情感需求被压抑——你对自己很理性，对感情很压抑' },
+      { name: '亲密恐惧程度', value: '85%', comp: '你能恋爱，但无法真正亲密——亲密对你来说是"交出武器"，不是"共享城堡"' },
+      { name: '关系平等感知', value: '保持距离指数90%', comp: '你觉得平等是"我们保持距离，各过各的"——你把"独立"当平等，却不知道平等也可以是"互相依赖"' }
+    ],
+    selfHelp: ['【上浮练习】每天主动发一条消息表达想念。不需要多华丽的词藻，就简单一句"我想你了"。', '【感恩表达】每周告诉他一件他为你做的小事你很感动。把默默记在心里改成说出来。', '【主动示弱】下次难过时，试着说"我今天心情不好，可以陪我吗"——练习开口要求陪伴。'],
+    bestMatch: '暖阳怪', brain: 40, selfTalk: '国家级深海潜水员'
+  }
+];
+
+// ==================== 16x16 匹配分数表 ====================
+const matchMatrix = [
+  [50,75,30,85,20,70,15,60,80,40,55,25,90,45,65,35],
+  [75,50,45,60,55,80,30,70,65,35,85,40,55,25,50,60],
+  [30,45,50,20,80,35,90,25,15,60,20,70,10,85,40,55],
+  [85,60,20,50,15,75,25,80,90,30,45,20,95,35,70,40],
+  [20,55,80,15,50,25,70,30,35,90,60,85,20,75,45,60],
+  [70,80,35,75,25,50,20,65,85,45,60,30,60,15,55,40],
+  [15,30,90,25,70,20,50,35,10,75,25,95,15,60,30,80],
+  [60,70,25,80,30,65,35,50,55,45,75,50,70,40,85,90],
+  [80,65,15,90,35,85,10,55,50,25,40,15,75,20,60,30],
+  [40,35,60,30,90,45,75,45,25,50,80,55,35,70,20,65],
+  [55,85,20,45,60,60,25,75,40,80,50,35,50,30,70,25],
+  [25,40,70,20,85,30,95,50,15,55,35,50,10,90,25,75],
+  [90,55,10,95,20,60,15,70,75,35,50,10,50,25,65,20],
+  [45,25,85,35,75,15,60,40,20,70,30,90,25,50,35,80],
+  [65,50,40,70,45,55,30,85,60,20,70,25,65,35,50,45],
+  [35,60,55,40,60,40,80,90,30,65,25,75,20,80,45,50]
+];
+
+// ==================== 吸引力映射表 ====================
+const attractionMap = {
+  0: [1, 11, 3],   // 贡品怪吸引：控场怪、狙击怪、黏黏怪
+  1: [0, 3, 7],     // 控场怪吸引：贡品怪、黏黏怪、暖阳怪
+  2: [4, 9, 13],    // 游猎怪吸引：孤岛怪、盲盒怪、风筝怪
+  3: [1, 12, 0],    // 黏黏怪吸引：控场怪、藤蔓怪、贡品怪
+  4: [2, 6, 13],    // 孤岛怪吸引：游猎怪、冰柜怪、风筝怪
+  5: [6, 14, 15],   // 上头怪吸引：冰柜怪、糖精怪、深海怪
+  6: [5, 7, 15],    // 冰柜怪吸引：上头怪、暖阳怪、深海怪
+  7: [15, 11, 3],   // 暖阳怪吸引：深海怪、狙击怪、黏黏怪
+  8: [11, 12, 1],   // emo怪吸引：狙击怪、藤蔓怪、控场怪
+  9: [10, 5, 2],    // 盲盒怪吸引：恒温怪、上头怪、游猎怪
+  10: [9, 7, 0],    // 恒温怪吸引：盲盒怪、暖阳怪、贡品怪
+  11: [7, 0, 8],    // 狙击怪吸引：暖阳怪、贡品怪、emo怪
+  12: [3, 13, 1],   // 藤蔓怪吸引：黏黏怪、风筝怪、控场怪
+  13: [2, 4, 12],   // 风筝怪吸引：游猎怪、孤岛怪、藤蔓怪
+  14: [6, 7, 5],    // 糖精怪吸引：冰柜怪、暖阳怪、上头怪
+  15: [7, 6, 5]     // 深海怪吸引：暖阳怪、冰柜怪、上头怪
+};
+
+// ==================== 16x16 匹配分数表 ====================
+const matchScores = [
+  [60,45,20,70,30,65,25,80,75,40,85,35,90,50,55,65],
+  [45,50,30,55,60,40,70,65,35,50,70,45,40,45,50,60],
+  [20,30,90,15,70,25,80,20,10,60,25,55,10,85,30,40],
+  [70,55,15,60,40,80,30,85,90,50,85,45,95,60,75,70],
+  [30,60,70,40,80,35,65,75,25,55,70,50,20,65,40,60],
+  [65,40,25,80,35,50,45,70,85,55,60,40,88,50,80,65],
+  [25,70,80,30,65,45,70,85,20,50,60,40,15,55,30,50],
+  [80,65,20,85,75,70,85,75,60,55,80,50,70,65,70,85],
+  [75,35,10,90,25,85,20,60,50,40,65,30,92,45,70,55],
+  [40,50,60,50,55,55,50,55,40,65,55,70,45,70,50,60],
+  [85,70,25,85,70,60,60,80,65,55,80,50,75,65,60,70],
+  [35,45,55,45,50,40,40,50,30,70,50,60,35,65,40,50],
+  [90,40,10,95,20,88,15,70,92,45,75,35,70,40,80,60],
+  [50,45,85,60,65,50,55,65,45,70,65,65,40,75,55,70],
+  [55,50,30,75,40,80,30,70,70,50,60,40,80,55,65,60],
+  [65,60,40,70,60,65,50,85,55,60,70,50,60,70,60,70]
+];
+
+// ==================== 渣男测试题目 ====================
+// 维度分类：emotional_pua(情感操纵), economic(经济剥削), social_control(社交控制), cold_violence(冷暴力), infidelity(不忠), mama_boy(妈宝), exploitation(利用)
+// 评分规则：0分=健康应对，5分=中度风险，10分=高危纵容
+const zhabanQuestions = [
+  { text: `【测谎题】本题请选择"B"选项，以证明你是认真作答。`, options: [`选这个`, `选这个`, `选这个`], dimension: `attention`, scores: [10, 0, 10] },
+  { text: `他经常消失几天后才出现，理由永远是"手机没电了"，你会？`, options: [`每次都相信他`, `心里怀疑但不说`, `要求他共享实时位置`], dimension: `cold_violence`, scores: [10, 5, 0] },
+  { text: `他的朋友圈从来没有你的痕迹，连合照都要求你删掉，你会？`, options: [`尊重他的隐私`, `因此吵架但妥协`, `坚持要求公开关系，否则分手`], dimension: `social_control`, scores: [10, 5, 0] },
+  { text: `他总是用"我为你好"来干涉你的交友圈，你会？`, options: [`听话照做`, `表面答应，私下照常`, `明确拒绝并要求他停止`], dimension: `emotional_pua`, scores: [10, 5, 0] },
+  { text: `他经常对前任念念不忘，喝醉后会打电话给她，你会？`, options: [`包容理解`, `记在心里，观察`, `立刻提出分手`], dimension: `infidelity`, scores: [10, 5, 0] },
+  { text: `他向你借了一大笔钱，说是周转，但从来不提还钱的事，你会？`, options: [`不要了，当送给他`, `旁敲侧击提醒`, `直接要求还钱，并拒绝再借`], dimension: `economic`, scores: [10, 5, 0] },
+  { text: `他和别的女生暧昧聊天，被你发现后说"只是普通朋友"，你会？`, options: [`选择相信`, `要求他当场展示聊天记录`, `提出分手或要求公开关系`], dimension: `infidelity`, scores: [10, 5, 0] },
+  { text: `他要求你24小时随时接听他的电话，但自己却经常不接你的，你会？`, options: [`理解他忙`, `也故意不接他电话`, `直接沟通要求互相尊重`], dimension: `exploitation`, scores: [10, 5, 0] },
+  { text: `他总是拿你和前任做比较，说"你要是有她一半温柔就好了"，你会？`, options: [`默默改变自己`, `回击：你还不如她前任`, `让他滚回去找前任`], dimension: `emotional_pua`, scores: [10, 5, 0] },
+  { text: `他在你面前表现得完美无缺，但在朋友面前却说你坏话，你会？`, options: [`假装不知道`, `私下问他为什么`, `当场对质并要求道歉`], dimension: `social_control`, scores: [10, 5, 0] },
+  { text: `他经常对你忽冷忽热，心情好时把你捧上天，心情差时把你踩下地，你会？`, options: [`等他心情好`, `患得患失`, `离开他`], dimension: `cold_violence`, scores: [10, 5, 0] },
+  { text: `他说"我是不婚主义"，但却一直享受着你的照顾，你会？`, options: [`继续等待`, `逼婚`, `及时止损`], dimension: `exploitation`, scores: [10, 5, 0] },
+  { text: `他要求你把工资卡上交，说是"为了你们未来攒钱"，你会？`, options: [`乖乖上交`, `只给一部分`, `拒绝`], dimension: `economic`, scores: [10, 5, 0] },
+  { text: `他经常当众羞辱你，说"我是为了让你进步"，你会？`, options: [`觉得他说的对`, `回击`, `离开`], dimension: `emotional_pua`, scores: [10, 5, 0] },
+  { text: `他手机里存了很多女网友的联系方式，说是"工作关系"，你会？`, options: [`相信他`, `留意观察，不发火`, `要求他介绍给你认识`], dimension: `social_control`, scores: [10, 5, 0] },
+  { text: `他每次吵架都是冷暴力，最长一次冷了你整整两周，你会？`, options: [`主动求和`, `等他来道歉`, `直接提出分手`], dimension: `cold_violence`, scores: [10, 5, 0] },
+  { text: `他说"我妈不容易，你要让着她"，无论发生什么都站在他妈那边，你会？`, options: [`隐忍`, `跟他妈对着干`, `带他一起搬走`], dimension: `mama_boy`, scores: [10, 5, 0] },
+  { text: `他经常打击你的自信心，说"你这不行那不行"，你会？`, options: [`觉得自己真的不行`, `怼回去`, `用行动证明给他看`], dimension: `emotional_pua`, scores: [10, 5, 0] },
+  { text: `他把你当成保姆+提款机+情绪垃圾桶，但从来不说要娶你，你会？`, options: [`继续付出`, `暗中找下家`, `及时止损`], dimension: `economic`, scores: [10, 5, 0] },
+  { text: `他承认自己有一段婚史，但说"已经离婚了"，你会？`, options: [`选择相信`, `调查他的婚姻状况`, `立刻分手`], dimension: `infidelity`, scores: [10, 5, 0] },
+  { text: `他说"如果你真的爱我，就应该信任我，不要问太多"，你会？`, options: [`不再追问`, `暗中调查`, `直接要证据`], dimension: `emotional_pua`, scores: [10, 5, 0] }
+];
+
+// 渣男测试维度配置
+const zhabanDimensions = {
+  emotional_pua: { name: '情感操纵/PUA', icon: '🎭', color: '#ff6b6b', questions: [3, 8, 13, 17, 20] },
+  economic: { name: '经济剥削', icon: '💰', color: '#ffa940', questions: [5, 12, 18] },
+  social_control: { name: '社交控制/边界侵犯', icon: '⛓️', color: '#9254de', questions: [2, 9, 14] },
+  cold_violence: { name: '冷暴力/回避', icon: '🥶', color: '#1890ff', questions: [1, 10, 15] },
+  infidelity: { name: '不忠/隐瞒', icon: '🤥', color: '#52c41a', questions: [4, 6, 19] },
+  mama_boy: { name: '妈宝/家庭干涉', icon: '👵', color: '#faad14', questions: [16] },
+  exploitation: { name: '利用价值', icon: '🛠️', color: '#8c8c8c', questions: [7, 11] }
+};
+
+// 渣男风险等级
+const zhabanLevels = [
+  { min: 0, max: 50, label: '低风险', emoji: '💚', desc: '你的应对方式健康，能及时识别问题并采取行动。' },
+  { min: 51, max: 100, label: '中风险', emoji: '💛', desc: '存在纵容倾向，建议提高警惕，加强自我保护。' },
+  { min: 101, max: 150, label: '高风险', emoji: '🧡', desc: '对方渣男特质明显，建议重新评估这段关系。' },
+  { min: 151, max: 200, label: '极高风险', emoji: '❤️', desc: '可能处于情感虐待中，请及时求助专业人士。' }
+];
+
+// ==================== 全局变量 ====================
+let currentQ = 0;
+let scores = new Array(16).fill(0);
+let userResult = null;
+let isUnlocked = false;
+
+// ==================== 初始化 ====================
+function init() {
+  userResult = parseInt(localStorage.getItem('testResult') || '-1');
+  isUnlocked = localStorage.getItem('unlocked') === 'true';
+
+  // 如果已有结果，直接显示
+  if (userResult >= 0) {
+    showResult(userResult, true);
+  }
+}
+
+function startTest() {
+  document.getElementById('introSection').style.display = 'none';
+  currentQ = 0;
+  scores = new Array(16).fill(0);
+  localStorage.removeItem('testResult');
+  localStorage.removeItem('unlocked');
+  renderQuestions();
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = '';
+
+  questions.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'question' + (idx === 0 ? ' active' : '');
+    div.id = `q${idx}`;
+    div.innerHTML = `
+      <h3>${idx + 1}. ${q.text}</h3>
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <div class="option" onclick="selectOption(${idx}, ${i}, this)">${opt}</div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function selectOption(qIdx, oIdx, el) {
+  // 标记已选
+  document.querySelectorAll(`#q${qIdx} .option`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+
+  // 计算得分（使用预设矩阵）
+  for (let i = 0; i < 16; i++) {
+    scores[i] += scoreMatrix[qIdx][oIdx][i];
+  }
+
+  // 下一题
+  setTimeout(() => {
+    if (qIdx < questions.length - 1) {
+      document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+      document.getElementById(`q${qIdx + 1}`).classList.add('active');
+      currentQ++;
+      updateProgress();
+    } else {
+      // 完成测试
+      document.getElementById('progressFill').style.width = '100%';
+      const result = calculateResult();
+      localStorage.setItem('testResult', result);
+      showResult(result, false);
+    }
+  }, 300);
+}
+
+function updateProgress() {
+  const pct = (currentQ / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ==================== 得分矩阵生成 ====================
+// 16人格分组（用于评分矩阵生成）
+// 组0: 依附系(贡品怪0,黏黏怪3,emo怪8,藤蔓怪12)
+// 组1: 主导系(控场怪1,孤岛怪4,恒温怪10,狙击怪11)
+// 组2: 游离系(游猎怪2,冰柜怪6,盲盒怪9,风筝怪13)
+// 组3: 能量系(上头怪5,暖阳怪7,糖精怪14,深海怪15)
+
+// ==================== 预设得分矩阵 39题×16人格×4选项 ====================
+// 人格顺序: 0贡品怪,1控场怪,2游猎怪,3黏黏怪,4孤岛怪,5上头怪,6冰柜怪,7暖阳怪,8emo怪,9盲盒怪,10恒温怪,11狙击怪,12藤蔓怪,13风筝怪,14糖精怪,15深海怪
+// 评分逻辑: 选项对每人格加分0-3，加分高=选该选项的用户越可能是该人格
+const scoreMatrix = [
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,0,0,0,2,0,2,0,0,0,0,0,0,2,2]],
+  [[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,0,2,0,0,0,2,0,0,2,0,0,0,2,0,0],[2,0,0,2,0,0,0,0,2,0,0,0,2,0,0,0],[0,2,0,0,2,0,0,0,0,0,2,2,0,0,0,0]]
+];
+
+function calculateResult() {
+  // 取最高分
+  let maxScore = -1;
+  let result = 0;
+  for (let i = 0; i < 16; i++) {
+    if (scores[i] > maxScore) {
+      maxScore = scores[i];
+      result = i;
+    }
+  }
+  // 同分随机选
+  const topScores = scores.filter(s => s >= maxScore - 5);
+  result = scores.indexOf(topScores[Math.floor(Math.random() * topScores.length)]);
+  return result;
+}
+
+// ==================== 结果展示 ====================
+function showResult(personalityId, fromStorage) {
+  const data = personalityData[personalityId];
+  isUnlocked = localStorage.getItem('unlocked') === 'true' || fromStorage;
+
+  const resultSection = document.getElementById('resultSection');
+  resultSection.classList.add('active');
+  document.getElementById('testSection').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+
+  const brainLabel = data.brain >= 90 ? '晚期' : data.brain >= 70 ? '中期' : data.brain >= 50 ? '初期' : '清醒';
+
+  resultSection.innerHTML = `
+    <div class="result-header">
+      <img class="result-avatar" src="./${['01-gongpin','02-kongchang','03-youlie','04-niannian','05-gudao','06-shangtou','07-binggui','08-nuanyang','09-emo','10-manghe','11-hengwen','12-juji','13-tengman','14-fengzheng','15-tangjing','16-shenhai'][personalityData.indexOf(data)]}.png" alt="${data.name}">
+      <div class="result-type">${data.name}</div>
+      <div class="result-tag">${data.en} · ${data.tag}</div>
+    </div>
+
+    <div class="one-liner">${data.oneLiner}</div>
+
+    <div class="card">
+      <h4>📝 人物点评</h4>
+      ${data.freeDesc}
+    </div>
+
+    <div class="card">
+      <h4>🔍 扎心真相</h4>
+      <p>${data.halfTruth}</p>
+    </div>
+
+    <div class="card">
+      <h4>📊 4维免费分析</h4>
+      ${data.freeDims.map(d => `
+        <div class="dimension-item">
+          <div class="dimension-header">
+            <span class="dimension-name">${d.name}</span>
+            <span class="dimension-value">${d.value}</span>
+          </div>
+          ${d.compare ? `<div class="dimension-compare">${d.compare}</div>` : ''}
+          <div class="dimension-bar">
+            <div class="dimension-fill" style="width:${d.value};background:linear-gradient(90deg,#ff6b6b,#ff8e53)"></div>
+          </div>
+          <p class="dimension-comparison">${d.comp}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="teaser" id="teaserText">${isUnlocked ? data.teaser : data.teaser.substring(0, Math.floor(data.teaser.length / 2)) + '……<br><span style="color:#ff6b6b">(分享解锁完整分析)</span>'}</div>
+
+    <div class="unlock-card" id="unlockCard" ${isUnlocked ? 'style="display:none"' : ''}>
+      <h4>🔐 分享解锁完整报告</h4>
+      <p>分享到朋友圈或微信群，即可解锁剩余11个维度 + 完整自救指南 + 最配人格</p>
+      <div class="unlock-btn" onclick="showShareModal()">📤 分享解锁</div>
+      <p class="unlock-hint">点击分享后返回本页自动解锁</p>
+    </div>
+
+    <div class="unlocked" id="unlockedContent" ${isUnlocked ? 'class="unlocked show"' : ''}>
+      <div class="card">
+        <h4>🔍 完整扎心真相</h4>
+        <p>${data.halfTruth} ${isUnlocked ? '完整版文案...' : ''}</p>
+      </div>
+
+      <div class="card">
+        <h4>💡 完整自救指南</h4>
+        <ul class="self-help">
+          ${data.selfHelp.map(h => `<li>${h}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>🔍 剩余11个深度维度</h4>
+        <div class="more-dimensions">
+          ${data.remainingDims.map(d => `
+            <div class="more-dim-item">
+              <div class="more-dim-header">
+                <span class="more-dim-name">${d.name}</span>
+                <span class="more-dim-value">${d.value}</span>
+              </div>
+              <p class="more-dim-comp">${d.comp}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="match-card">
+        <h4>💕 你的最配人格</h4>
+        <p>最适合你的人是：<span class="match-name">${data.bestMatch}</span></p>
+        <p style="margin-top:8px;color:#666;font-size:14px">基于16x16人格匹配表计算</p>
+      </div>
+
+      <div class="brain-card">
+        <h4>🧠 你的恋爱脑指数</h4>
+        <div class="brain-value">${data.brain}</div>
+        <p>恋爱脑${brainLabel}，建议把本页面发给他，然后翻看自救指南</p>
+      </div>
+    </div>
+
+    <!-- 付费产品 -->
+    <div class="pay-section">
+      <div class="zhaban-banner" onclick="openZhabanTest()">
+        <h4>💣 渣男探测仪 | 9.9元鉴定他的真心</h4>
+        <p>20题行为测评，科学判断渣男风险等级（附雷达图+行动指南）</p>
+        <div class="price">¥9.9</div>
+      </div>
+
+      <div class="pay-card" onclick="openMatchTest()">
+        <h4>💕 深度匹配报告 <span class="pay-tag">热门</span></h4>
+        <p>基于双方人格，生成关系健康度评分、冲突预测、相处建议</p>
+        <p style="color:#999;font-size:12px">可邀请TA测试或自己代答</p>
+        <div class="pay-price">¥9.9</div>
+      </div>
+
+      <div class="pay-card" onclick="openAttractReport()">
+        <h4>✨ 吸引力报告 <span class="combo-tag">基础版</span></h4>
+        <p>你最吸引的3种人格 + 魅力能量卡</p>
+        <p style="color:#ff6b6b;font-size:12px;margin-top:4px">深度版 ¥4.9 含能量卡+语音建议</p>
+        <div class="pay-price">免费</div>
+      </div>
+
+      <div class="pay-card" onclick="openCombo()">
+        <h4>🎁 组合包 <span class="pay-tag">省¥9.9</span></h4>
+        <p>渣男测试 + 匹配度测试打包购买</p>
+        <div class="pay-price">¥19.9</div>
+      </div>
+    </div>
+
+    <!-- 怪咖证 -->
+    <div class="badge-section">
+      <div class="badge-btn" onclick="generateBadge()">🎴 生成我的怪咖证</div>
+    </div>
+
+    <div class="badge-template" id="badgeTemplate">
+      <div class="badge-title">我是${data.name}</div>
+      <div class="badge-en">${data.en} · ${data.tag}</div>
+      <img class="badge-avatar" src="./${['01-gongpin','02-kongchang','03-youlie','04-niannian','05-gudao','06-shangtou','07-binggui','08-nuanyang','09-emo','10-manghe','11-hengwen','12-juji','13-tengman','14-fengzheng','15-tangjing','16-shenhai'][personalityData.indexOf(data)]}.png" alt="${data.name}">
+      <div class="badge-one-liner">${data.oneLiner}</div>
+      <div class="badge-brain">恋爱脑指数 ${data.brain}</div>
+      <div class="badge-tag">${data.tag}代表</div>
+      <div class="badge-self">"${data.selfTalk}"</div>
+      <div class="badge-qr" id="badgeQr"></div>
+      <div style="font-size:12px;color:#999;margin-top:8px">📱 扫码测你的恋格</div>
+    </div>
+  `;
+}
+
+// ==================== 分享功能 ====================
+function showShareModal() {
+  document.getElementById('shareModal').classList.add('show');
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('show');
+}
+
+function doShare(platform) {
+  const personalityId = parseInt(localStorage.getItem('testResult'));
+  const data = personalityData[personalityId];
+  const shareTitle = `我是${data.name}，测测你在爱情里是谁？`;
+  const shareText = data.oneLiner;
+
+  if (navigator.share) {
+    navigator.share({
+      title: shareTitle,
+      text: shareText,
+      url: window.location.href
+    }).then(() => {
+      unlockContent();
+    });
+  } else {
+    // 模拟分享
+    unlockContent();
+    alert('演示：分享成功！\n\n正式版会调用微信分享接口。');
+  }
+  closeShareModal();
+}
+
+function unlockContent() {
+  localStorage.setItem('unlocked', 'true');
+  isUnlocked = true;
+  document.getElementById('unlockCard').style.display = 'none';
+  document.getElementById('unlockedContent').classList.add('show');
+}
+
+// ==================== 付费功能 ====================
+let currentProduct = '';
+function closePayModal() {
+  document.getElementById('payModal').classList.remove('show');
+}
+
+function doPay() {
+  const productMap = {
+    '渣男探测仪': 'zhaban',
+    '深度匹配报告': 'match',
+    '吸引力报告': 'attract',
+    '组合包优惠': 'combo'
+  };
+  const key = productMap[currentProduct] || currentProduct;
+  alert('演示版：实际开发时会调起微信支付\n\n支付成功后将显示完整报告内容。');
+  const purchased = JSON.parse(localStorage.getItem('purchased') || '[]');
+  if (!purchased.includes(key)) {
+    purchased.push(key);
+    localStorage.setItem('purchased', JSON.stringify(purchased));
+  }
+  closePayModal();
+  // Re-trigger the open function to start the test/show report
+  if (currentProduct === '渣男探测仪') openZhabanTest();
+  else if (currentProduct === '深度匹配报告') openMatchTest();
+  else if (currentProduct === '吸引力报告') openAttractReport();
+}
+
+function openZhabanTest() {
+  const purchased = JSON.parse(localStorage.getItem('purchased') || '[]');
+  if (purchased.includes('zhaban')) {
+    startZhabanTest();
+  } else {
+    currentProduct = '渣男探测仪';
+    document.getElementById('payTitle').textContent = '渣男探测仪';
+    document.getElementById('payDesc').textContent = '20题行为测评，科学判断渣男风险等级（附雷达图+行动指南）。';
+    document.getElementById('payPrice').textContent = '¥9.9';
+    document.getElementById('payModal').classList.add('show');
+  }
+}
+
+function openMatchTest() {
+  const purchased = JSON.parse(localStorage.getItem('purchased') || '[]');
+  if (purchased.includes('match') || purchased.includes('combo')) {
+    startMatchTest();
+  } else {
+    currentProduct = '深度匹配报告';
+    document.getElementById('payTitle').textContent = '深度匹配报告';
+    document.getElementById('payDesc').textContent = '基于双方人格，生成关系健康度评分、冲突预测、相处建议。';
+    document.getElementById('payPrice').textContent = '¥9.9';
+    document.getElementById('payModal').classList.add('show');
+  }
+}
+
+function openAttractReport() {
+  const purchased = JSON.parse(localStorage.getItem('purchased') || '[]');
+  if (purchased.includes('attract') || purchased.includes('combo')) {
+    showAttractReport(false);
+  } else {
+    currentProduct = '吸引力报告';
+    document.getElementById('payTitle').textContent = '吸引力报告';
+    document.getElementById('payDesc').textContent = '基础版（分享解锁）：显示最吸引的3种人格+能量卡。深度版（¥4.9）：增加吸引优势/盲区分析+理想型画像。';
+    document.getElementById('payPrice').textContent = '¥4.9';
+    document.getElementById('payModal').classList.add('show');
+  }
+}
+
+function openCombo() {
+  document.getElementById('payTitle').textContent = '组合包优惠';
+  document.getElementById('payDesc').textContent = '渣男测试 + 匹配度测试，打包购买省¥9.9';
+  document.getElementById('payPrice').textContent = '¥19.9';
+  document.getElementById('payModal').classList.add('show');
+}
+
+// ==================== 渣男测试 ====================
+let zhabanScores = 0;
+let zhabanDimScores = {};
+
+function startZhabanTest() {
+  zhabanScores = 0;
+  zhabanDimScores = {};
+  let current = 0;
+
+  function render() {
+    const q = zhabanQuestions[current];
+    const resultSection = document.getElementById('resultSection');
+    resultSection.innerHTML = `
+      <div class="result-header">
+        <h2>渣男探测仪</h2>
+        <p style="color:#999">${current + 1}/20</p>
+      </div>
+      <div class="card">
+        <h3>${q.text}</h3>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <div class="option" onclick="answerZhaban(${i}, this)">${opt}</div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.answerZhaban = function(idx, el) {
+    const q = zhabanQuestions[current];
+    zhabanScores += q.scores[idx];
+    if (q.dimension !== 'attention') {
+      zhabanDimScores[q.dimension] = (zhabanDimScores[q.dimension] || 0) + q.scores[idx];
+    }
+    current++;
+    if (current < zhabanQuestions.length) {
+      render();
+    } else {
+      showZhabanResult();
+    }
+  };
+
+  render();
+}
+
+function showZhabanResult() {
+  const total = zhabanScores;
+  let level = zhabanLevels[0];
+  for (const l of zhabanLevels) {
+    if (total >= l.min && total <= l.max) {
+      level = l;
+      break;
+    }
+  }
+
+  // 计算每个维度的满分值
+  const dimMaxScores = {};
+  for (const [key, dim] of Object.entries(zhabanDimensions)) {
+    dimMaxScores[key] = dim.questions.length * 10;
+  }
+
+  const dimList = Object.entries(zhabanDimensions).map(([key, dim]) => {
+    const score = zhabanDimScores[key] || 0;
+    const maxScore = dimMaxScores[key];
+    return { key, ...dim, score, maxScore };
+  }).sort((a, b) => b.score - a.score);
+
+  const topDims = dimList.filter(d => d.score > 0);
+
+  // 超过百分比估算
+  const percentile = total >= 190 ? 99 : total >= 170 ? 95 : total >= 150 ? 85 : total >= 120 ? 70 : total >= 100 ? 55 : total >= 70 ? 35 : 15;
+
+  const resultSection = document.getElementById('resultSection');
+
+  let html = `
+    <div class="result-header">
+      <h2>渣男探测报告</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:48px;font-weight:800;color:${level.color}">${total}分</div>
+      <div style="font-size:24px;color:${level.color};margin:8px 0">${level.emoji} ${level.label}</div>
+      <p style="color:#666;font-size:13px">${level.desc}</p>
+      <p style="color:#ff6b6b;font-size:14px;margin-top:8px">你的分数超过 <strong>${percentile}%</strong> 的用户</p>
+    </div>
+    <div class="card">
+      <h4>📊 七维风险图</h4>
+      <canvas id="radarChart" class="radar-chart"></canvas>
+    </div>
+    <div class="card">
+      <h4>🔍 高风险维度</h4>
+      ${topDims.length === 0 ? '<p style="color:#666">各维度表现良好</p>' :
+        topDims.map(d => `
+          <div style="margin:8px 0;padding:10px;background:#f8f8f8;border-radius:8px">
+            <span style="font-size:20px">${d.icon}</span>
+            <span style="font-weight:600;font-size:14px">${d.name}</span>
+            <span style="float:right;color:${d.score > d.maxScore * 0.5 ? '#ff4d4f' : '#faad14'}">${d.score}分/${d.maxScore}分</span>
+          </div>
+        `).join('')
+      }
+    </div>
+    <div class="card">
+      <h4>✅ 针对性建议</h4>
+      <ul class="self-help">
+        ${topDims.slice(0, 3).map(d => `<li style="margin-bottom:12px"><b>${d.name}</b>：${getDimAdvice(d.key)}<br><span style="color:#1890ff;font-size:12px">▶ 立刻行动：${getDimAction(d.key)}</span></li>`).join('')}
+      </ul>
+    </div>`;
+
+  // 高风险警告
+  if (total >= 150) {
+    html += `
+    <div style="background:#fff2f0;border:2px solid #ff4d4f;border-radius:12px;padding:16px;text-align:center;margin:16px 0">
+      <p style="color:#ff4d4f;font-size:16px;font-weight:700;margin:0">⚠️ 心理援助热线：400-161-9995（全国24小时）</p>
+    </div>`;
+  }
+
+  html += `<button class="btn" onclick="showResult(parseInt(localStorage.getItem('testResult')), true)">返回恋格报告</button>`;
+
+  resultSection.innerHTML = html;
+
+  setTimeout(() => {
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: dimList.map(d => d.name),
+        datasets: [{
+          label: '风险指数',
+          data: dimList.map(d => d.score),
+          fill: true,
+          backgroundColor: 'rgba(255,77,79,0.2)',
+          borderColor: '#ff4d4f',
+          pointBackgroundColor: '#ff4d4f'
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { r: { min: 0, max: 50 } }
+      }
+    });
+  }, 100);
+}
+
+function getDimAdvice(dim) {
+  const advice = {
+    emotional_pua: '建立清晰的个人边界，不要因他的"为你好"而自我怀疑。必要时寻求朋友或专业心理咨询的帮助。',
+    economic: '保护好自己的财产，明确拒绝不合理的经济要求，经济独立是情感独立的基础。',
+    social_control: '坚持自己的社交圈和个人空间，健康的关系应该尊重彼此的独立性。',
+    cold_violence: '冷暴力是一种情感虐待，不要独自承受。主动沟通或寻求帮助，必要时考虑离开。',
+    infidelity: '忠诚是关系的基石。明确表达对忠诚的底线要求，不要容忍持续的欺骗行为。',
+    mama_boy: '如果他无法在母亲和你之间建立健康边界，这段关系需要重新评估。',
+    exploitation: '你的价值不取决于对他的付出。警惕单方面索取的关系，及时止损。'
+  };
+  return advice[dim] || '继续观察，提高警惕。';
+}
+
+function getDimAction(dim) {
+  const actions = {
+    emotional_pua: '记录他说过让你自我怀疑的话，发给朋友看是否合理',
+    economic: '今天就去银行开一个独立账户，不告知他密码',
+    social_control: '这周约一个朋友单独见面，不带他一起',
+    cold_violence: '把最近一次冷暴力的经过写下来，念给信任的人听',
+    infidelity: '把他与别人暧昧的证据截图保存，以备不时之需',
+    mama_boy: '直接告诉他：你妈和你之间，我需要平等的位置',
+    exploitation: '列出你在这段关系中的付出清单，客观评估是否对等'
+  };
+  return actions[dim] || '提高警惕，保护好自己';
+}
+
+// ==================== 匹配度测试 ====================
+function startMatchTest() {
+  const resultSection = document.getElementById('resultSection');
+  resultSection.innerHTML = `
+    <div class="result-header">
+      <h2>深度匹配报告</h2>
+    </div>
+    <div class="card">
+      <h4>选择模式</h4>
+      <div class="option" onclick="matchMode1()" style="margin:8px 0">邀请对方测试（生成链接）</div>
+      <div class="option" onclick="matchMode2()">我代答10题（快速估算）</div>
+    </div>
+    <button class="btn btn-secondary" onclick="showResult(parseInt(localStorage.getItem('testResult')), true)">返回恋格报告</button>
+  `;
+}
+
+function matchMode1() {
+  const resultSection = document.getElementById('resultSection');
+  resultSection.innerHTML = `
+    <div class="result-header">
+      <h2>邀请TA测试</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <p style="color:#666;margin-bottom:20px">生成邀请链接，让TA完成测试</p>
+      <div style="background:#f8f8f8;padding:16px;border-radius:8px;word-break:break-all;font-size:14px">
+        ${window.location.origin}/?invite=${localStorage.getItem('testResult')}_${Date.now()}
+      </div>
+      <button class="btn" onclick="navigator.clipboard.writeText(window.location.href + '?invite=' + localStorage.getItem('testResult') + '_' + Date.now());alert('链接已复制！')">复制链接</button>
+    </div>
+    <button class="btn btn-secondary" onclick="startMatchTest()">返回</button>
+  `;
+}
+
+function matchMode2() {
+  const myId = parseInt(localStorage.getItem('testResult'));
+  const matchQuestions = [
+    { q: "TA会主动向朋友介绍你，甚至经常在朋友圈秀恩爱", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "吵架后TA通常会先低头，主动来哄你", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA会记住你的小习惯和喜恶（比如不喝冰的）", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA喜欢管着你，比如要求你报备行踪或减少社交", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA经常给你制造惊喜，比如突然送花或安排特殊约会", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA情绪稳定，很少因为小事发脾气或冷脸", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA会认真和你讨论未来规划（买房、结婚、育儿）", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA和其他异性保持明显距离，从不会让你吃醋", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA在你面前很神秘，有些事情总是藏着掖着", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] },
+    { q: "TA会为你付出很多，甚至超过了你为他做的", opts: ["非常符合", "部分符合", "不太符合", "完全不符"] }
+  ];
+
+  // 10×16×4 得分矩阵：[question][personality][option]
+  const matchScoreMatrix = [
+    // Q1: 主动介绍/秀恩爱
+    [[3,2,1,0],[2,3,2,1],[1,2,2,3],[3,2,1,0]], // 依附/主导/游离/能量
+    // Q2: 吵架后低头
+    [[3,2,1,2],[2,3,2,1],[1,2,2,3],[2,2,2,1]],
+    // Q3: 记住小习惯
+    [[3,2,1,2],[2,3,2,1],[1,3,2,1],[2,2,1,1]],
+    // Q4: 喜欢管着
+    [[2,3,1,1],[3,2,2,1],[1,3,3,2],[1,2,2,2]],
+    // Q5: 制造惊喜
+    [[2,2,3,3],[2,2,2,2],[1,2,1,0],[3,2,1,0]],
+    // Q6: 情绪稳定
+    [[1,3,2,1],[3,2,1,1],[2,2,1,3],[1,2,2,3]],
+    // Q7: 讨论未来规划
+    [[3,3,1,2],[3,2,1,1],[1,3,3,1],[2,2,1,1]],
+    // Q8: 与异性保持距离
+    [[3,2,1,2],[2,2,2,1],[1,2,2,1],[2,2,1,1]],
+    // Q9: 神秘感
+    [[1,2,3,1],[2,2,2,2],[2,1,1,2],[1,2,2,2]],
+    // Q10: 付出很多
+    [[3,1,0,2],[2,2,1,2],[1,3,2,1],[2,2,1,1]]
+  ];
+
+  // 16人格分组
+  const groupMapping = {
+   依附系: [0,1,2,3],      // 贡品怪、黏黏怪、藤蔓怪、emo怪
+   主导系: [4,5,6,7],      // 控场怪、孤岛怪、恒温怪、狙击怪
+   游离系: [8,9,10,11],    // 游猎怪、冰柜怪、盲盒怪、风筝怪
+   能量系: [12,13,14,15]   // 上头怪、暖阳怪、糖精怪、深海怪
+  };
+  const groupNames = ["依附系","主导系","游离系","能量系"];
+
+  let current = 0;
+  let answers = [];
+
+  function render() {
+    const q = matchQuestions[current];
+    const resultSection = document.getElementById('resultSection');
+    resultSection.innerHTML = `
+      <div class="result-header">
+        <h2>快速匹配分析</h2>
+        <p style="color:#999">${current + 1}/10</p>
+      </div>
+      <div class="card">
+        <h3>${q.q}</h3>
+        <div class="options">
+          ${q.opts.map((opt, i) => `
+            <div class="option" onclick="answerMatch(${i}, this)">${opt}</div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.answerMatch = function(idx, el) {
+    answers.push(idx);
+    current++;
+    if (current < matchQuestions.length) {
+      render();
+    } else {
+      showMatchResult(answers, myId, matchScoreMatrix, groupMapping, groupNames);
+    }
+  };
+
+  render();
+}
+
+function showMatchResult(answers, myId, matchScoreMatrix, groupMapping, groupNames) {
+  // 计算每个人格的得分
+  const groupScores = [0, 0, 0, 0]; // 依附/主导/游离/能量
+  const personalityScores = new Array(16).fill(0);
+
+  for (let q = 0; q < 10; q++) {
+    for (let g = 0; g < 4; g++) {
+      const persons = groupMapping[groupNames[g]];
+      for (let p = 0; p < persons.length; p++) {
+        const score = matchScoreMatrix[q][g][answers[q]];
+        personalityScores[persons[p]] += score;
+      }
+    }
+  }
+
+  // 找出最高分的人格
+  let maxScore = -1;
+  let theirId = 0;
+  for (let i = 0; i < 16; i++) {
+    if (personalityScores[i] > maxScore) {
+      maxScore = personalityScores[i];
+      theirId = i;
+    }
+  }
+
+  // 判断对方所在系别
+  let theirGroup = "能量系";
+  for (const [groupName, persons] of Object.entries(groupMapping)) {
+    if (persons.includes(theirId)) {
+      theirGroup = groupName;
+      break;
+    }
+  }
+
+  // 判断用户所在系别
+  let myGroup = "能量系";
+  for (const [groupName, persons] of Object.entries(groupMapping)) {
+    if (persons.includes(myId)) {
+      myGroup = groupName;
+      break;
+    }
+  }
+
+  const matchScore = matchMatrix[myId][theirId];
+  const userType = personalityData[myId].name;
+  const partnerType = personalityData[theirId].name;
+
+  // 消息库（占位符：{user}代表用户人格，{partner}代表对方人格）
+  const matchMessages = {
+    harmony: {
+      "黏黏怪-恒温怪": ["{partner}需要安全感，{user}恰好能提供稳定的节奏，形成互补。","一个主动黏人，一个被动接受，供需平衡。","你们不会因为'谁更爱谁'而争执，因为{partner}永远在表达，{user}永远在包容。"],
+      "贡品怪-控场怪": ["{user}习惯付出，{partner}习惯掌控，一个愿打一个愿挨。","在传统角色分配上，你们很容易达成默契。","{partner}喜欢被崇拜，{user}善于崇拜，完美闭环。"],
+      "游猎怪-游猎怪": ["你们都享受自由，不会互相束缚，关系轻松。","可以一起探索新鲜事物，不会有'查岗'的烦恼。","彼此理解'不回复消息'不等于不爱，减少了猜疑。"],
+      "冰柜怪-暖阳怪": ["{partner}的热情能慢慢融化{user}的外壳。","{user}的冷静能让{partner}学会停顿和思考。","一个发冷，一个发热，中和成舒适的温度。"],
+      "emo怪-暖阳怪": ["{partner}的正能量是{user}的情绪救生圈。","{user}的敏感细腻能让{partner}学会倾听。","你们互相需要：一个提供阳光，一个制造彩虹（哪怕是雨后的）。"],
+      "依附系-依附系": ["你们都很黏人，会互相报备行程，彼此不会觉得烦。","同样害怕失去，所以会更加珍惜对方。","吵架后都会主动求和，冷战很难持久。"],
+      "依附系-主导系": ["一个愿意服从，一个喜欢指挥，角色清晰。","{user}需要被保护，{partner}享受被需要。","你们很少因为'谁说了算'而争吵。"],
+      "依附系-游离系": ["{user}的依赖会让{partner}感到被重视，{partner}的神秘会让{user}保持好奇。","{partner}忽冷忽热，{user}患得患失，戏剧性拉满。","如果{partner}愿意为{user}停留，{user}会是那个最忠诚的伴侣。"],
+      "依附系-能量系": ["{partner}的热情能点燃{user}的安全感。","你们都能付出很多情感，不会觉得对方太粘或太浓烈。","情绪上容易同频共振，开心一起笑，难过一起哭。"],
+      "主导系-主导系": ["两个人都想掌控，但可以分工合作，各自负责不同领域。","冲突时会像谈判，理性但缺少温情。","你们是强强联合，但需要学会轮流让步。"],
+      "主导系-游离系": ["控制欲遇到回避欲，像猫捉老鼠，充满张力。","{partner}可以给{user}划定安全边界，让他放心飞。","{user}的独立性恰好能满足{partner}'不想操太多心'的部分。"],
+      "主导系-能量系": ["{partner}的情感风暴需要{user}来平息。","{user}的决策力能给{partner}带来方向感。","你们是'导演+演员'的组合，一个写剧本，一个全情投入。"],
+      "游离系-游离系": ["都向往自由，关系像两个风筝，偶尔缠线但不会互相拉扯。","很少吃醋，不查岗，相处轻松无压力。","但需要警惕'过于独立'导致情感疏离。"],
+      "游离系-能量系": ["{partner}像烟花，{user}像风，风助火势，但烟花易冷。","你们会被彼此的不同吸引，但长期需要磨合节奏。","{partner}需要学会给空间，{user}需要学会偶尔表达想念。"],
+      "能量系-能量系": ["两个人都是情绪火山，爱起来轰轰烈烈，吵起来天崩地裂。","会很浪漫，但也很累。","你们需要建立'情绪冷静期'机制，避免互相引爆。"]
+    },
+    conflict: {
+      "黏黏怪-游猎怪": ["{user}越黏，{partner}越想逃，形成追逐-逃离循环。","{user}需要高频联系，{partner}却经常消失，{user}会抓狂。","{user}觉得{partner}不够爱，{partner}觉得{user}太窒息。"],
+      "贡品怪-游猎怪": ["{user}拼命付出，{partner}理所当然接受，{user}内心记账，{partner}却毫无察觉。","{user}觉得'我这么爱{partner}，{partner}怎么能…'，{partner}觉得'我没让{user}这样啊'。","分手时{user}觉得被利用，{partner}觉得{user}自愿的。"],
+      "控场怪-冰柜怪": ["{user}想掌控一切，{partner}却对你冷处理，{user}的控制欲会被激怒。","{partner}越冷，{user}越要追着问，{partner}越躲，{user}越失控。","你们会陷入'追逃'模式，两败俱伤。"],
+      "依附系-游离系": ["{user}需要稳定，{partner}讨厌束缚，核心需求冲突。","{user}会把{partner}的自由解读为'不爱'，{partner}会把{user}的依赖解读为'不信任'。","安全感与自由之间的拉锯战是你们的日常。"],
+      "主导系-游离系": ["{user}想要'规划未来'，{partner}觉得'未来太沉重'。","{user}会想'他为什么不配合我'，{partner}会想'她为什么总要安排我'。","在承诺、公开关系、同居等事情上容易爆发矛盾。"],
+      "能量系-能量系": ["情绪同时高潮和低谷，没有人能当定锚者。","吵架时双方都会说狠话，事后又后悔。","容易陷入'爱得要死-恨得要死'的极端摇摆。"],
+      "能量系-游离系": ["{partner}的'浓烈'会被{user}视为'压力'，{user}的'冷淡'会被{partner}视为'抛弃'。","一个想靠近，一个想后退，拉扯感很强。","{partner}的情绪化会让{user}更想逃离。"],
+      "依附系-依附系": ["两个人都太黏，容易失去个人空间，导致窒息。","吵架后都等对方先道歉，可能冷战更久。","负面情绪会互相传染，放大焦虑。"],
+      "主导系-主导系": ["权力斗争频繁，都想当最后拍板的人。","容易演变成'谁对谁错'的辩论赛，忽略情感需求。","都不愿意示弱，积压的情绪可能突然爆发。"],
+      "游离系-游离系": ["两个人都忽冷忽热，关系像天气预报，捉摸不定。","可能都懒得经营，导致关系逐渐冷淡。","遇到矛盾时都选择逃避，问题越积越多。"]
+    },
+    tips: {
+      "黏黏怪-恒温怪": ["{user}减少查岗频率，从每天10次降到3次；{partner}增加主动报备，比如'我到家了'。","每周一次'独立日'，各自做自己喜欢的事，不联系，晚上再分享趣事。","{user}学会说'我需要你'，而不是'你是不是不要我了'。"],
+      "贡品怪-控场怪": ["{user}设立底线清单：哪些是你的原则（比如不能干涉你和朋友聚会），贴在墙上。","{partner}每周主动说一次'你做得很好，谢谢你'，给予{user}情绪回报。","建立'付出-回报'账本，每月一次交换，看看是否平衡。"],
+      "游猎怪-游猎怪": ["约定每周必须有一次超过2小时的深度交流（不玩手机）。","尝试'一夫一妻实验月'，期间不撩其他人，体验深度连接。","设置'风筝日'：每人可以完全自由活动一天，但晚上必须向对方汇报一件有趣的事。"],
+      "冰柜怪-暖阳怪": ["{user}每天主动说一次'今天我想你'，{partner}每天问一次'你今天需要什么？'。","{user}如果不想说话，可以发一个💚表情代表'我在，但不想聊'。","{partner}不要试图'治愈'{user}，而是陪伴。"],
+      "emo怪-暖阳怪": ["{user}情绪低落时，主动说'我现在需要抱抱'，而不是发伤感朋友圈。","{partner}不要急着'讲道理'，先共情：'我知道你现在很难受'。","约定一个'暗号'：比如'下雨了'代表{user}需要被照顾，'出太阳了'代表好了。"],
+      "依附系-游离系": ["{user}练习'延迟满足'：消息发出去后，等1小时再去看回复。","{partner}增加'安全词'：当需要独处时，说'我要去放风筝'，而不是突然消失。","每周固定一个'约会夜'，不能取消，作为关系的压舱石。"],
+      "主导系-游离系": ["{user}减少'你应该…'句式，换成'我希望…你觉得呢？'。","{partner}主动承诺一些小事（比如'今晚8点给你电话'），建立信任。","共同制定一个短期计划（比如下个月的旅行），让{partner}参与决策。"],
+      "通用": ["每周一次'关系小结会'，用'我句式'表达感受（同时长不超过15分钟）。","建立一个'情绪冷静词'，当任何一方说出它，暂停争吵，先去各自房间冷静10分钟。","每月一次'角色互换日'，由对方做决定，体验对方的不易。","使用'三件好事'练习：每晚互相分享今天对方做过的让你感激的小事。","如果矛盾超过3天无法解决，寻求第三方（朋友或心理咨询师）调解。"]
+    }
+  };
+
+  // 替换占位符
+  function replacePlaceholders(text) {
+    return text.replace(/\{user\}/g, userType).replace(/\{partner\}/g, partnerType);
+  }
+
+  // 获取消息
+  function getMsg(category) {
+    const cat = matchMessages[category];
+    // 尝试具体人格组合
+    let key = `${userType}-${partnerType}`;
+    if (cat[key]) return cat[key];
+    key = `${partnerType}-${userType}`;
+    if (cat[key]) return cat[key];
+    // 尝试系别组合
+    key = `${myGroup}-${theirGroup}`;
+    if (cat[key]) return cat[key];
+    key = `${theirGroup}-${myGroup}`;
+    if (cat[key]) return cat[key];
+    // 通用
+    return cat["通用"] || ["继续观察，多沟通。"];
+  }
+
+  const harmony = getMsg("harmony").map(replacePlaceholders);
+  const conflict = getMsg("conflict").map(replacePlaceholders);
+  const tips = getMsg("tips").map(replacePlaceholders);
+
+  const resultSection = document.getElementById('resultSection');
+  resultSection.innerHTML = `
+    <div class="result-header">
+      <h2>深度匹配报告</h2>
+    </div>
+    <div class="card" style="background:#fff3e0;text-align:center;padding:12px;border-radius:8px;margin-bottom:16px">
+      <p style="color:#f57c00;font-size:13px;margin:0">⚠️ 本报告基于你的代答估算，准确度约70%。邀请TA亲自测试结果更准。</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:48px;font-weight:800;color:#ff6b6b">${matchScore}%</div>
+      <p style="margin:8px 0">你和<span style="color:#ff6b6b;font-weight:600">${personalityData[theirId].name}</span>的匹配度</p>
+    </div>
+    <div class="match-card" style="margin-top:16px">
+      <h4>💕 你们的人格组合</h4>
+      <p>你是：<span class="match-name">${personalityData[myId].name}</span>（${myGroup}）</p>
+      <p>TA可能是：<span class="match-name">${personalityData[theirId].name}</span>（${theirGroup}）</p>
+    </div>
+    <div class="card">
+      <h4>✨ 和谐点</h4>
+      ${harmony.slice(0, 3).map(h => `<p>• ${h}</p>`).join('')}
+    </div>
+    <div class="card">
+      <h4>⚠️ 冲突预警</h4>
+      ${conflict.slice(0, 3).map(c => `<p>• ${c}</p>`).join('')}
+    </div>
+    <div class="card">
+      <h4>💡 相处锦囊</h4>
+      <ul class="self-help">
+        ${tips.slice(0, 3).map(t => `<li>${t}</li>`).join('')}
+      </ul>
+    </div>
+    <button class="btn" onclick="matchMode1()">📨 邀请TA测试</button>
+    <button class="btn btn-secondary" onclick="showResult(myId, true)">返回恋格报告</button>
+  `;
+}
+
+// ==================== 吸引力报告 ====================
+// 吸引力计算：遍历所有人格j，计算matchMatrix[j][myId]，取分数最高的前3个
+function calcAttractedTypes(myId, matrix) {
+  const scores = [];
+  for (let j = 0; j < 16; j++) {
+    scores.push({ id: j, score: matrix[j][myId] });
+  }
+  scores.sort((a, b) => b.score - a.score);
+  return scores.slice(0, 3);
+}
+
+// 每个人格的吸引力定制描述
+const attractDescriptors = {
+  0: { // 贡品怪
+    energyCard: '你的魅力在于「无条件的付出与等待」，像一座永远亮着灯的港湾。',
+    attractionStrength: '你散发强烈的「安全基地」气质，让人觉得在你身边很安心。你不计回报的付出方式，对某些人来说是一种无法拒绝的温柔。',
+    attractionWeakness: '你的讨好模式会让一些人「吃定你」，他们可能把你的付出视为理所当然。你的低自我价值感会吸引来贬低你的伴侣。',
+    idealType: '欣赏你付出、懂得感恩、愿意回应你的情感需求的伴侣'
+  },
+  1: { // 控场怪
+    energyCard: '你的魅力在于「掌控全局的笃定感」，让人想跟随而不是反抗。',
+    attractionStrength: '你散发强烈的「主导气场」，让人觉得你很有魄力、值得信赖。你的果断和自信对寻求方向的人来说是强大的吸引力。',
+    attractionWeakness: '你的控制欲会吓退需要自由的人。你的强势外表下藏着脆弱，这部分可能被利用。',
+    idealType: '欣赏你的魄力、愿意被带领、内心足够强大不需要掌控感的伴侣'
+  },
+  2: { // 游猎怪
+    energyCard: '你的魅力在于「不可预测的神秘感」，让人想靠近又怕抓不住。',
+    attractionStrength: '你像一块磁铁，散发着「自由的魅力」。你的多线并行和若即若离会让很多人上瘾。',
+    attractionWeakness: '你的不安全感会让你过度补偿，表现为处处留情。你的神秘感可能只是「逃避承诺」的包装。',
+    idealType: '同样享受自由、不需要确定性、能把控自己情感不失控的伴侣'
+  },
+  3: { // 黏黏怪
+    energyCard: '你的魅力在于「全情投入的热情」，让人感觉被需要、被珍视。',
+    attractionStrength: '你全身心投入的样子很有感染力，让人感到被「全然看见」。你对关系的认真会让渴望亲密的人很想靠近。',
+    attractionWeakness: '你的高频依赖会让人窒息。你把自己的情绪遥控器交给对方，对方会觉得压力山大。',
+    idealType: '需要强烈亲密感、享受被黏、情绪稳定的伴侣'
+  },
+  4: { // 孤岛怪
+    energyCard: '你的魅力在于「独来独往的清冷感」，让人想成为那个特别的人。',
+    attractionStrength: '你散发着「自我实现」的气息，对很多想成长的人来说很有吸引力。你的边界感和独立让很多人尊重。',
+    attractionWeakness: '你用距离保护自己，但这也让真正想靠近的人望而却步。你的疏离可能是内心渴望亲密的反向形成。',
+    idealType: '尊重你的空间、自身足够完整不需要你填补、能在独处中享受陪伴的伴侣'
+  },
+  5: { // 上头怪
+    energyCard: '你的魅力在于「瞬间点燃的激情」，像烟花一样让人目眩神迷。',
+    attractionStrength: '你全情投入、说到做到的样子很有感染力。你的「上头」对需要被看见的人来说是强烈的吸引。',
+    attractionWeakness: '你的来得快去得也快，让人觉得感情不稳定。你的过度表达可能让慢热的人感到压力。',
+    idealType: '能接住你的热情、和你一样敢爱敢恨、情绪同样浓烈的伴侣'
+  },
+  6: { // 冰柜怪
+    energyCard: '你的魅力在于「冷静克制的疏离感」，让人想融化那层冰。',
+    attractionStrength: '你的冷静和克制散发着一种「高级感」。你对情绪的掌控力让情绪化的人很想靠近学习。',
+    attractionWeakness: '你的冷可能真的是「情感隔离」而不是深沉。你的克制会让人觉得你不需要他们。',
+    idealType: '能读懂你的沉默、不被冷淡吓跑、自尊稳定不需要你来填补的伴侣'
+  },
+  7: { // 暖阳怪
+    energyCard: '你的魅力在于「无条件的积极能量」，像太阳一样照亮周围的人。',
+    attractionStrength: '你温暖、正向、愿意倾听，这对很多需要情感支持的人来说是巨大的吸引力。你的乐观能感染周围的人。',
+    attractionWeakness: '你可能为了维持和谐而压抑自己的需求。你的正能量可能是一种「讨好的变体」。',
+    idealType: '欣赏你的温暖、需要情感支持、能接住你偶尔的脆弱的伴侣'
+  },
+  8: { // emo怪
+    energyCard: '你的魅力在于「敏感细腻的深度」，让人感觉被真正理解。',
+    attractionStrength: '你的敏感让你能感知到别人感知不到的东西。你深度共情的能力对需要被理解的人来说很有吸引力。',
+    attractionWeakness: '你的情绪化可能让关系充满戏剧性。你的「想太多」可能让人觉得很累。',
+    idealType: '情商同样很高、能接住你的情绪、能引导你而不是被你的情绪消耗的伴侣'
+  },
+  9: { // 盲盒怪
+    energyCard: '你的魅力在于「永远不知道下一秒的惊喜感」，让人上瘾。',
+    attractionStrength: '你的不可预测性让关系充满新鲜感。你像一本推理小说，让人想知道结局。',
+    attractionWeakness: '你的神秘可能只是「不透明」而不是有深度。你的忽冷忽热可能让人焦虑。',
+    idealType: '安全感很强、享受不确定性、能接受惊喜而不追问的伴侣'
+  },
+  10: { // 恒温怪
+    energyCard: '你的魅力在于「稳定如一的可预期性」，让人感到踏实。',
+    attractionStrength: '你的稳定输出让人感到安心。你不会忽冷忽热，对需要稳定关系的人来说是最可靠的选择。',
+    attractionWeakness: '你的稳定可能显得有点无聊。你可能在关系里太过理性而缺乏激情。',
+    idealType: '需要稳定关系、重视可预期性、愿意用日常小惊喜点缀生活的伴侣'
+  },
+  11: { // 狙击怪
+    energyCard: '你的魅力在于「精准有力的情感表达」，字字珠玑。',
+    attractionStrength: '你的直接和犀利很有魅力。你不像其他人那样拐弯抹角，对厌倦了暧昧游戏的人来说是清流。',
+    attractionWeakness: '你的直接可能变成刀子嘴。你可能对情感表达要求过高，让对方觉得达不到你的标准。',
+    idealType: '欣赏你的直接、同样重视沟通质量、能接住你偶尔的毒舌的伴侣'
+  },
+  12: { // 藤蔓怪
+    energyCard: '你的魅力在于「缠绕不休的存在感」，让人感觉被坚定地选择。',
+    attractionStrength: '你的专注和执着很有魅力。你一旦认定一个人就不放手的特质，对需要被坚定选择的人来说是强烈的吸引。',
+    attractionWeakness: '你的缠绕可能让对方觉得室息。你把自己的价值绑定在对方身上，这会让对方有压力。',
+    idealType: '需要被坚定选择、能承受紧密关系、能给予回应而不是让藤蔓缠绕空气的伴侣'
+  },
+  13: { // 风筝怪
+    energyCard: '你的魅力在于「随风飘摇的自由感」，让人想抓住那根线。',
+    attractionStrength: '你独立又不完全切断联系，这让你很有吸引力。你像一首诗，让人想读懂。',
+    attractionWeakness: '你忽远忽近的模式可能让人焦虑。你自己可能也不知道自己要什么。',
+    idealType: '能给你自由但又能在需要时拉近你、能享受距离而不焦虑的伴侣'
+  },
+  14: { // 糖精怪
+    energyCard: '你的魅力在于「甜到齁的感染力」，所到之处皆是甜蜜。',
+    attractionStrength: '你的甜言蜜语和积极能量让人心情很好。你的亲和力让你很容易融入任何社交圈。',
+    attractionWeakness: '你的甜可能只是社交技巧而不是真心。你可能过于追求别人的认可。',
+    idealType: '能看穿你的甜言蜜语背后是否有真心、需要情绪价值的伴侣'
+  },
+  15: { // 深海怪
+    energyCard: '你的魅力在于「深不可测的神秘深度」，让人想潜入你的海底。',
+    attractionStrength: '你的深度和神秘感让人很想探索。你像一本书，每翻一页都有新的发现。',
+    attractionWeakness: '你的深沉可能只是不擅长表达。你把自己藏得很深，可能让想靠近的人觉得永远进不去。',
+    idealType: '有耐心、愿意等待、能接住你突如其来的深度表达而不是被吓跑的伴侣'
+  }
+};
+
+function showAttractReport(isDeep = true) {
+  const myId = parseInt(localStorage.getItem('testResult'));
+  const purchased = JSON.parse(localStorage.getItem('purchased') || '[]');
+  const isUnlocked = purchased.includes('attract') || purchased.includes('combo');
+
+  // 计算最吸引的人格：遍历matchMatrix[j][myId]，取前三
+  const matchMatrix = [
+    [50,75,30,85,20,70,15,60,80,40,55,25,90,45,65,35],
+    [75,50,45,60,55,80,30,70,65,35,85,40,55,25,50,60],
+    [30,45,50,20,80,35,90,25,15,60,20,70,10,85,40,55],
+    [85,60,20,50,15,75,25,80,90,30,45,20,95,35,70,40],
+    [20,55,80,15,50,25,70,30,35,90,60,85,20,75,45,60],
+    [70,80,35,75,25,50,20,65,85,45,60,30,60,15,55,40],
+    [15,30,90,25,70,20,50,35,10,75,25,95,15,60,30,80],
+    [60,70,25,80,30,65,35,50,55,45,75,50,70,40,85,90],
+    [80,65,15,90,35,85,10,55,50,25,40,15,75,20,60,30],
+    [40,35,60,30,90,45,75,45,25,50,80,55,35,70,20,65],
+    [55,85,20,45,60,60,25,75,40,80,50,35,50,30,70,25],
+    [25,40,70,20,85,30,95,50,15,55,35,50,10,90,25,75],
+    [90,55,10,95,20,60,15,70,75,35,50,10,50,25,65,20],
+    [45,25,85,35,75,15,60,40,20,70,30,90,25,50,35,80],
+    [65,50,40,70,45,55,30,85,60,20,70,25,65,35,50,45],
+    [35,60,55,40,60,40,80,90,30,65,25,75,20,80,45,50]
+  ];
+
+  const attractedTypes = calcAttractedTypes(myId, matchMatrix);
+  const userName = personalityData[myId].name;
+  const userTag = personalityData[myId].tag;
+  const descriptors = attractDescriptors[myId];
+
+  const resultSection = document.getElementById('resultSection');
+
+  // 基础版（分享解锁）或免费预览
+  let html = `
+    <div class="result-header">
+      <h2>吸引力报告</h2>
+    </div>
+    <div class="card" style="background:#fff3e0;text-align:center;padding:12px;border-radius:8px;margin-bottom:16px">
+      <p style="color:#f57c00;font-size:13px;margin:0">📣 分享本页面到朋友圈或群聊，即可解锁完整报告</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:16px;color:#999;margin-bottom:8px">你是</div>
+      <div style="font-size:28px;font-weight:800;color:#ff6b6b">${userName}</div>
+      <div style="font-size:14px;color:#666">${userTag}</div>
+    </div>
+    <div class="card">
+      <h4>✨ 你最吸引的3种人格</h4>
+      ${attractedTypes.map((item, i) => {
+        const p = personalityData[item.id];
+        return `
+        <div style="display:flex;align-items:center;padding:12px 0;border-bottom:${i < 2 ? '1px solid #f0f0f0' : 'none'}">
+          <span style="font-size:24px;margin-right:12px">${i + 1}</span>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:15px">${p.name}</div>
+            <div style="color:#999;font-size:12px">${p.en} · ${p.tag}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:#ff6b6b;font-weight:700;font-size:16px">${item.score}分</div>
+            <div style="color:#999;font-size:11px">吸引度</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <h4>🎁 魅力能量卡</h4>
+      <p style="color:#666;font-size:14px;line-height:1.7">${descriptors.energyCard}</p>
+    </div>`;
+
+  // 深度版内容
+  if (isDeep && isUnlocked) {
+    html += `
+    <div class="card">
+      <h4>💪 吸引优势分析</h4>
+      <p style="color:#555;font-size:13px;line-height:1.7">${descriptors.attractionStrength}</p>
+    </div>
+    <div class="card">
+      <h4>⚠️ 吸引盲区提示</h4>
+      <p style="color:#555;font-size:13px;line-height:1.7">${descriptors.attractionWeakness}</p>
+    </div>
+    <div class="card">
+      <h4>🎯 你的理想型画像</h4>
+      <p style="color:#555;font-size:13px;line-height:1.7">${descriptors.idealType}</p>
+    </div>
+    <div class="card" style="background:#f8f8f8">
+      <h4>📊 吸引来源说明</h4>
+      <p style="color:#888;font-size:12px;line-height:1.6">本报告基于「谁觉得你匹配度最高」计算——即 matchMatrix[j][i] 表示第j种人格对你的匹配度评分。分值越高，说明越多人会被你吸引。</p>
+    </div>`;
+  } else if (isDeep) {
+    html += `
+    <div class="card" style="text-align:center;padding:24px">
+      <div style="font-size:48px;margin-bottom:12px">🔒</div>
+      <h4 style="margin:0 0 8px 0">深度版解锁</h4>
+      <p style="color:#888;font-size:13px;margin:0 0 16px 0">支付¥4.9解锁：吸引优势/盲区分析 + 理想型画像</p>
+      <button class="btn" onclick="currentProduct='吸引力报告';document.getElementById('payTitle').textContent='吸引力报告';document.getElementById('payDesc').textContent='深度版解锁：吸引优势/盲区分析+理想型画像';document.getElementById('payPrice').textContent='¥4.9';document.getElementById('payModal').classList.add('show');">🔓 解锁深度版 ¥4.9</button>
+    </div>`;
+  }
+
+  html += `<button class="btn btn-secondary" onclick="showResult(myId, true)">返回恋格报告</button>`;
+
+  resultSection.innerHTML = html;
+}
+
+// ==================== 怪咖证生成 ====================
+function generateBadge() {
+  const template = document.getElementById('badgeTemplate');
+  template.classList.add('show');
+
+  // 生成二维码
+  const qrDiv = document.getElementById('badgeQr');
+  qrDiv.innerHTML = '';
+  const qr = qrcode(0, 'M');
+  const testUrl = window.location.origin + window.location.pathname + '?from=badge';
+  qr.addData(testUrl);
+  qr.make();
+  qrDiv.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
+
+  html2canvas(template, {
+    backgroundColor: '#fff',
+    scale: 2
+  }).then(canvas => {
+    template.classList.remove('show');
+    const link = document.createElement('a');
+    link.download = '我的恋格怪咖证.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+
+// 初始化
+init();
+</script>
+</body>
+</html>
